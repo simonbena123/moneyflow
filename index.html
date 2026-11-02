@@ -231,7 +231,7 @@ const URL='https://aczalekjbylvqfnknhdb.supabase.co';
 const KEY='sb_publishable_afj9NUaUmpxcucgtaIgObQ_NA-eRw2z';
 const gate=document.getElementById('mfAuthGate'),msg=document.getElementById('mfAuthMsg'),status=document.getElementById('mfCloudStatus');
 const showStatus=s=>{status.hidden=false;status.textContent=s};
-let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null,cloudRevision=0;
+let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null,cloudRevision=0,dirty=false,saveBlocked=false;
 const empty=()=>({currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)});
 const valid=d=>d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&!Array.isArray(d.budgets)&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);
 const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=100000&&d.bills.length<=10000&&d.goals.length<=10000&&
@@ -239,7 +239,7 @@ const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=1
  d.transactions.every(t=>Number.isSafeInteger(t.id)&&Number.isSafeInteger(Number(t.account))&&typeof t.name==='string'&&t.name.length<=500&&typeof t.category==='string'&&t.category.length<=100&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&['income','expense'].includes(t.type)&&Number.isFinite(Number(t.amount)))&&
  d.bills.every(b=>Number.isSafeInteger(b.id)&&typeof b.name==='string'&&Number.isFinite(Number(b.amount))&&Number.isInteger(Number(b.day))&&Number(b.day)>=1&&Number(b.day)<=28)&&
  d.goals.every(g=>Number.isSafeInteger(g.id)&&typeof g.name==='string'&&Number.isFinite(Number(g.target))&&Number.isFinite(Number(g.saved)));
-function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);data=empty();render()}
+function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);cloudRevision=0;dirty=false;saveBlocked=false;data=empty();render()}
 async function enter(user){
  if(!user)return showAuth();
  if(busy&&activeUser===user.id)return;
@@ -249,7 +249,7 @@ async function enter(user){
   if(error)throw error;
   if(v!==version)return;
   if(row?.data&&!valid(row.data))throw Error('Your saved data has an unexpected format. Nothing was overwritten.');
-  data=row?.data||empty();cloudRevision=Number(row?.revision||0);
+  data=row?.data||empty();cloudRevision=Number(row?.revision||0);dirty=false;saveBlocked=false;
   render();loaded=true;gate.hidden=true;showStatus('✓ Connected · Cloud sync');
  }catch(e){msg.textContent='Could not load data: '+e.message;showStatus('⚠ Cloud connection error');}
  finally{busy=false}
@@ -257,6 +257,7 @@ async function enter(user){
 window.moneyflowValidateBackup=restoreSafe;
 window.moneyflowCloudSave=()=>{
  if(!loaded||!activeUser)return;
+ dirty=true;if(saveBlocked){showStatus('⚠ Sync conflict — export a backup');return;}
  clearTimeout(timer);
  const v=version;
  timer=setTimeout(()=>{
@@ -266,8 +267,8 @@ window.moneyflowCloudSave=()=>{
    if(v!==version||!loaded||uid!==activeUser)return;
    const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);
    if(error)throw error;
-   if(v===version)showStatus('✓ Saved to cloud');
-  }).catch(e=>{if(v===version)showStatus('⚠ Save failed: '+e.message)});
+   if(v===version){dirty=JSON.stringify(data)!==JSON.stringify(snapshot);showStatus(dirty?'Saving newer changes…':'✓ Saved to cloud');}
+  }).catch(e=>{if(v===version){if(/SYNC_CONFLICT/.test(e.message||'')){saveBlocked=true;showStatus('⚠ Conflict — export backup, then refresh');alert('Another device saved newer changes. Export your current data using Settings > Backup all data before refreshing. Your changes were NOT overwritten.');}else showStatus('⚠ Save failed — keep this tab open: '+e.message)}});
  },500);
 };
 document.getElementById('mfToggle').onclick=()=>{
@@ -343,7 +344,7 @@ async function init(){
   }
  });
  const top=document.querySelector('.top-right');
- const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);if(loaded&&activeUser){const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}await client.auth.signOut()};top.appendChild(b);
+ const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);if(loaded&&activeUser){if(saveBlocked){alert('Sync conflict: export a backup before signing out.');return}const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}dirty=false;await client.auth.signOut()};top.appendChild(b);
 }
 init().catch(e=>msg.textContent=e.message);
 })();

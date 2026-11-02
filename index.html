@@ -223,7 +223,7 @@ render();
 <button class="mfLink" id="mfReset" type="button">Forgot password?</button>
 <div id="mfAuthMsg" role="status"></div></div></div>
 <div id="mfCloudStatus" hidden role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0/dist/umd/supabase.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -333,7 +333,7 @@ document.getElementById('mfReset').onclick=async()=>{
 };
 async function init(){
  if(!window.supabase?.createClient){msg.textContent='Could not load the authentication library. Check your internet connection.';return}
- client=window.supabase.createClient(URL,KEY);
+ client=window.supabase.createClient(URL,KEY,{auth:{experimental:{passkey:true}}});
  const {data:session,error}=await client.auth.getSession();
  if(error){msg.textContent=error.message;return}
  if(session.session?.user)await enter(session.session.user);
@@ -345,7 +345,46 @@ async function init(){
    if(password&&password.length>=10)client.auth.updateUser({password}).then(({error})=>alert(error?error.message:'Password updated.'));
   }
  });
+
+ // Passkeys are verified by Supabase Auth using WebAuthn. Password login remains available.
+ const passkeySupported=!!window.PublicKeyCredential&&window.isSecureContext;
+ const authCard=document.querySelector('.mfAuthCard');
+ if(passkeySupported&&authCard){
+  const passkeyLogin=document.createElement('button');
+  passkeyLogin.type='button';passkeyLogin.textContent='Sign in with passkey / Face ID';
+  passkeyLogin.style.cssText='width:100%;margin-top:12px;padding:12px';
+  passkeyLogin.onclick=async()=>{
+   passkeyLogin.disabled=true;msg.textContent='Waiting for your device…';
+   try{
+    if(typeof client.auth.signInWithPasskey!=='function')throw Error('Passkeys are not available in this version of Supabase Auth.');
+    const {error}=await client.auth.signInWithPasskey();
+    if(error)throw error;
+    msg.textContent='';
+   }catch(e){msg.textContent='Passkey sign-in unavailable: '+e.message}
+   finally{passkeyLogin.disabled=false}
+  };
+  authCard.appendChild(passkeyLogin);
+ }
  const top=document.querySelector('.top-right');
+
+ if(passkeySupported){
+  const enroll=document.createElement('button');enroll.type='button';enroll.className='pillbtn';
+  enroll.textContent='Set up Face ID / passkey';
+  enroll.title='Register a passkey for future sign-ins. Your device may use Face ID, Touch ID, PIN or a security key.';
+  enroll.onclick=async()=>{
+   enroll.disabled=true;
+   try{
+    const {data:{user},error:ue}=await client.auth.getUser();
+    if(ue||!user)throw Error('Sign in before registering a passkey.');
+    if(typeof client.auth.registerPasskey!=='function')throw Error('Passkeys are not enabled in Supabase Auth.');
+    const {error}=await client.auth.registerPasskey();
+    if(error)throw error;
+    alert('Passkey saved. You can use it on your next sign-in.');
+   }catch(e){alert('Could not register passkey: '+e.message)}
+   finally{enroll.disabled=false}
+  };
+  top.appendChild(enroll);
+ }
  const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);if(loaded&&activeUser){if(saveBlocked){alert('Sync conflict: export a backup before signing out.');return}const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}dirty=false;await client.auth.signOut()};top.appendChild(b);
 }
 init().catch(e=>msg.textContent=e.message);

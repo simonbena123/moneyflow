@@ -231,7 +231,7 @@ const URL='https://aczalekjbylvqfnknhdb.supabase.co';
 const KEY='sb_publishable_afj9NUaUmpxcucgtaIgObQ_NA-eRw2z';
 const gate=document.getElementById('mfAuthGate'),msg=document.getElementById('mfAuthMsg'),status=document.getElementById('mfCloudStatus');
 const showStatus=s=>{status.hidden=false;status.textContent=s};
-let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null;
+let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null,cloudRevision=0;
 const empty=()=>({currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)});
 const valid=d=>d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&!Array.isArray(d.budgets)&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);
 const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=100000&&d.bills.length<=10000&&d.goals.length<=10000&&
@@ -245,11 +245,11 @@ async function enter(user){
  if(busy&&activeUser===user.id)return;
  busy=true;loaded=false;activeUser=user.id;const v=++version;gate.hidden=false;msg.textContent='Loading your private dashboard…';
  try{
-  const {data:row,error}=await client.from('app_state').select('data').eq('user_id',user.id).maybeSingle();
+  const {data:row,error}=await client.from('app_state').select('data,revision').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
   if(v!==version)return;
   if(row?.data&&!valid(row.data))throw Error('Your saved data has an unexpected format. Nothing was overwritten.');
-  data=row?.data||empty();
+  data=row?.data||empty();cloudRevision=Number(row?.revision||0);
   render();loaded=true;gate.hidden=true;showStatus('✓ Connected · Cloud sync');
  }catch(e){msg.textContent='Could not load data: '+e.message;showStatus('⚠ Cloud connection error');}
  finally{busy=false}

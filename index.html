@@ -181,6 +181,53 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  #mfSettingsSecurityActions .pillbtn{width:100%;text-align:left;padding:12px 15px}
 }
 @media(prefers-reduced-motion:reduce){.page{animation:none!important}}
+</style><style>
+/* FLOWMETRIC mobile color system — restrained emerald, mint and lilac accents */
+@media(max-width:850px){
+ body,.shell,.main{background:#f4f8f5}
+ .sidebar{background:#fbfdfb;border-bottom-color:#dcebe0}
+ .brand{color:#0b5138}
+ .nav.active{background:#dff4e8;color:#075b3c}
+ .card{background:#fff;border-color:#e1ece5;box-shadow:0 9px 28px #123d2510}
+ .page-heading{color:#104d36}
+ .primary{background:#087b51;border-color:#087b51;box-shadow:0 5px 12px #0b83551b}
+ .pillbtn{border-color:#cde7d8;color:#146f4c}
+ .tab.selected{background:#dff4e8;color:#096a46}
+ .progress{background:#e8f1ea}
+ .progress div{background:linear-gradient(90deg,#18a66c,#6fd7a2)}
+ .tx-logo{background:#e8f6ed;color:#126d4b}
+ .bank-icon{background:#e7f5eb}
+ .category-tag{background:#e5f6ec;color:#116d4a}
+ .notice{background:#e6f7ed;color:#146d4b}
+ .page:not(#dashboard)>.card{border-top:3px solid #d4ecdc}
+}
+@media(max-width:560px){
+ .top h1{color:#123d2b}
+ #dashboard .grid{gap:14px}
+ #dashboard .right{display:contents}
+ #dashboard .balance{order:-1;background:linear-gradient(135deg,#07523a 0%,#0b7852 55%,#249d68 100%);color:#fff;border:0;box-shadow:0 14px 30px #075a3b30;overflow:hidden;position:relative}
+ #dashboard .balance:after{content:'';position:absolute;width:180px;height:180px;border:1px solid #ffffff24;border-radius:50%;right:-90px;top:-95px;pointer-events:none}
+ #dashboard .balance .card-head h2,#dashboard .balance .card-head .sub{color:#fff}
+ #dashboard .balance .card-head .sub{opacity:.75}
+ #dashboard .balance .donut{background:conic-gradient(#a8efc8 0 25%,#4fd29b 25% 50%,#24ad7b 50% 75%,#0c684b 75% 100%)}
+ #dashboard .balance .donut:before{background:#0a6b4a}
+ #dashboard .balance .donut-inner b,#dashboard .balance .donut-inner small{color:#fff}
+ #dashboard .balance .legend-row,#dashboard .balance .legend-row b{color:#f2fff7}
+ #dashboard .balance .legend-row{opacity:.94}
+ #dashboard .metrics .metric:first-child{background:linear-gradient(145deg,#e5f7ed,#f6fdf8);border-color:#cfeedd}
+ #dashboard .metrics .metric:last-child{background:linear-gradient(145deg,#fff0e9,#fffaf6);border-color:#f5e3d8}
+ #dashboard .metrics .metric:first-child .label{color:#126b49}
+ #dashboard .metrics .metric:last-child .label{color:#ae5e3c}
+ #dashboard .metrics .metric:first-child strong{color:#0a6b47}
+ #dashboard .metrics .metric:last-child strong{color:#a64e31}
+ #dashboard .assets{border-top:3px solid #ccebd9}
+ #dashboard .latest{border-top:3px solid #e6dcfa}
+ #dashboard .bar{background:#c6eddb}
+ #dashboard .bar.second{background:#40bd88}
+ #dashboard .bar-col.highlight .bar.second{background:#087f54}
+ #dashboard .tab.selected{background:#dcf5e7}
+ #mfSettingsSecurityActions .pillbtn{background:#eff9f3}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>

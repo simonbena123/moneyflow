@@ -131,6 +131,56 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
 .mf-chartcard h3{font:800 14px Manrope,Arial;margin:0 0 12px;color:#194c32}
 .mf-chart-scroll{overflow-x:auto}.mf-chart-scroll svg{width:100%;min-width:390px;height:auto;display:block}
 @media(max-width:560px){.mf-filterbar{padding:12px;gap:9px}.mf-filterbar label{flex:1 1 125px}.mf-filterbar input,.mf-filterbar select{width:100%;max-width:none;min-width:0}.mf-billactions{align-items:stretch}.mf-billactions button{min-height:42px}}
+</style><style>
+/* MoneyFlow mobile polish: compact navigation, readable cards, safe-area spacing */
+@media(max-width:850px){
+ body{background:#f5f8f6}
+ .sidebar{padding:12px 14px 9px;box-shadow:0 3px 16px #123e2710}
+ .menu{scrollbar-width:none;gap:7px;scroll-snap-type:x proximity}
+ .menu::-webkit-scrollbar{display:none}
+ .nav{scroll-snap-align:start;border-radius:12px;min-height:43px;padding:10px 14px;font-size:12px}
+ .nav.active{background:#e2f5e9;color:#086d49;box-shadow:inset 0 0 0 1px #c8e9d5}
+ .main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ .top h1{letter-spacing:-.8px}
+ .card{box-shadow:0 5px 24px #123e2709;border-color:#e5eee7}
+ .primary,.secondary,.pillbtn{min-height:42px}
+ .page{animation:mfPageIn .18s ease-out}
+ @keyframes mfPageIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+}
+@media(max-width:560px){
+ .main{padding:17px 13px calc(72px + env(safe-area-inset-bottom,0px))}
+ .top{gap:12px}
+ .top h1{font-size:24px;line-height:1.2}
+ .top-right{align-items:center;gap:10px}
+ .top-right .search{min-height:42px;border-radius:12px}
+ .metrics{gap:11px}
+ .metric{min-height:132px;padding:16px 13px;border-radius:17px}
+ .metric .label{font-size:11px;line-height:1.3}
+ .metric strong{font-size:clamp(18px,5vw,25px);letter-spacing:-.8px;margin-top:13px}
+ .metric .sub{font-size:10px;line-height:1.4}
+ .metric .trend{position:static;display:inline-flex;margin-top:8px;font-size:10px}
+ .card-head{align-items:center}
+ .card-head h2{font-size:16px}
+ .assets,.balance,.latest,.panel{padding:18px 15px}
+ .donut-area{gap:17px}
+ .legend{min-width:0;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .legend-row{min-width:0;gap:5px;font-size:10px}
+ .legend-row b{font-size:10px}
+ .tx{gap:9px}
+ .tx-title{font-size:12px;overflow-wrap:anywhere}
+ .tx-money{font-size:12px}
+ .account-row{gap:9px}
+ .amount{font-size:12px}
+ .page-heading{font-size:21px}
+ .page-desc{line-height:1.5}
+ .form-grid input,.form-grid select{min-height:44px;font-size:16px}
+ .modal-overlay{padding:10px;align-items:flex-end}
+ .modal{border-radius:22px 22px 16px 16px;padding:22px 17px calc(20px + env(safe-area-inset-bottom,0px));max-height:90dvh}
+ dialog{max-height:85dvh;overflow-y:auto}
+ #mfSettingsSecurityActions{flex-direction:column;align-items:stretch}
+ #mfSettingsSecurityActions .pillbtn{width:100%;text-align:left;padding:12px 15px}
+}
+@media(prefers-reduced-motion:reduce){.page{animation:none!important}}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>

@@ -255,16 +255,18 @@ async function enter(user){
  finally{busy=false}
 }
 window.moneyflowValidateBackup=restoreSafe;
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 window.moneyflowCloudSave=()=>{
  if(!loaded||!activeUser)return;
  dirty=true;if(saveBlocked){showStatus('⚠ Sync conflict — export a backup');return;}
  clearTimeout(timer);
  const v=version;
  timer=setTimeout(()=>{
-  const snapshot=JSON.parse(JSON.stringify(data)),uid=activeUser;
+  const uid=activeUser;
   showStatus('Saving…');
   queue=queue.catch(()=>{}).then(async()=>{
-   if(v!==version||!loaded||uid!==activeUser)return;
+   if(v!==version||!loaded||uid!==activeUser||saveBlocked)return;
+   const snapshot=JSON.parse(JSON.stringify(data));
    const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);
    if(error)throw error;
    if(v===version){dirty=JSON.stringify(data)!==JSON.stringify(snapshot);showStatus(dirty?'Saving newer changes…':'✓ Saved to cloud');}

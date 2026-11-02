@@ -263,6 +263,29 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  #dashboard .assets .bar-tooltip{top:-22px;font-size:10px;border-radius:8px}
  #dashboard .assets .months{min-width:420px;padding:12px 10px;font-size:10px;color:#708477;gap:8px}
 }
+</style><style>
+/* Mobile All accounts: compact balance summary + centered allocation ring */
+@media(max-width:560px){
+ #dashboard .balance{padding:22px 19px 21px;border-radius:22px}
+ #dashboard .balance .card-head{position:relative;z-index:1}
+ #dashboard .balance .card-head h2{font-size:18px;letter-spacing:-.35px}
+ #dashboard .balance .card-head .sub{font-size:11px}
+ #dashboard .balance .donut-area{display:flex;flex-direction:column;align-items:stretch;gap:18px;margin-top:19px}
+ #dashboard .balance .donut{width:190px;height:190px;flex:none;align-self:center;border:6px solid #ffffff18;box-shadow:0 7px 26px #00382335}
+ #dashboard .balance .donut:before{inset:31px;background:#095d41;box-shadow:inset 0 0 0 1px #ffffff20}
+ #dashboard .balance .donut-inner{max-width:128px;z-index:1}
+ #dashboard .balance .donut-inner b{font-size:clamp(15px,4.7vw,20px);line-height:1.25;letter-spacing:-.65px;overflow-wrap:anywhere}
+ #dashboard .balance .donut-inner small{font-size:10px;line-height:1.5;opacity:.8}
+ #dashboard .balance .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;padding-top:16px;border-top:1px solid #ffffff2b}
+ #dashboard .balance .legend-row{display:flex;min-width:0;gap:7px;align-items:center;background:#ffffff12;border:1px solid #ffffff1b;padding:11px 10px;border-radius:12px;font-size:11px;color:#fff}
+ #dashboard .balance .legend-row span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ #dashboard .balance .legend-row .square{height:10px;width:10px;border-radius:50%;border:1px solid #ffffff40}
+ #dashboard .balance .legend-row b{margin-left:auto;white-space:nowrap;font-size:11px;color:#fff}
+}
+@media(max-width:370px){
+ #dashboard .balance .legend{grid-template-columns:1fr}
+ #dashboard .balance .donut{height:170px;width:170px}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>

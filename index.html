@@ -238,11 +238,36 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  #dashboard .assets{order:2}
  #dashboard .latest{order:3}
 }
+</style><style>
+.mf-chart-legend{display:flex;align-items:center;gap:17px;margin:-4px 0 18px;color:#6e8074;font-size:11px;font-weight:700}
+.mf-chart-legend span{display:inline-flex;align-items:center;gap:7px}
+.mf-chart-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#b7ebd1}
+.mf-chart-legend .mf-legend-spending{background:#168e62}
+@media(max-width:560px){
+ #dashboard .assets{padding:20px 15px 17px}
+ #dashboard .assets>.card-head{align-items:flex-start;gap:12px}
+ #dashboard .assets>.card-head h2{font-size:17px}
+ #dashboard .assets>.card-head .sub{font-size:11px;line-height:1.5}
+ #dashboard .assets>.card-head .pillbtn{white-space:nowrap;border-radius:11px;padding:9px 11px}
+ #dashboard .assets .tabs{display:flex;gap:5px;justify-content:flex-start;background:#edf5ef;padding:5px;border-radius:13px;margin:19px 0 18px;overflow-x:auto;scrollbar-width:none}
+ #dashboard .assets .tabs::-webkit-scrollbar{display:none}
+ #dashboard .assets .tab{flex:1;min-width:56px;padding:10px 8px;border-radius:9px;font-weight:700;font-size:11px}
+ #dashboard .assets .tab.selected{background:#fff;box-shadow:0 2px 9px #1c5b3320;color:#0b704b}
+ #dashboard .assets .mf-chart-legend{margin:0 0 17px;gap:18px}
+ #dashboard .assets .chart-wrap{height:252px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#c9e7d6 transparent;padding-bottom:3px}
+ #dashboard .assets .bar-chart{min-width:420px;height:205px;gap:8px;padding:0 10px;border-bottom-color:#dcebe1;background:repeating-linear-gradient(to top,transparent 0,transparent 50px,#e8f0e9 51px)}
+ #dashboard .assets .bar-col{gap:4px}
+ #dashboard .assets .bar{width:40%;min-width:5px;max-width:19px;border-radius:7px 7px 0 0;background:#b9e8d1}
+ #dashboard .assets .bar.second{background:#28ac78}
+ #dashboard .assets .bar-col.highlight .bar.second{background:#087a52}
+ #dashboard .assets .bar-tooltip{top:-22px;font-size:10px;border-radius:8px}
+ #dashboard .assets .months{min-width:420px;padding:12px 10px;font-size:10px;color:#708477;gap:8px}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>
 <section id="dashboard" class="page active"><div class="grid"><div class="left"><div class="metrics"><div class="card metric"><div class="label">▣ &nbsp;Income</div><span class="dots">···</span><strong id="income">$0</strong><div class="sub" id="incomeCount">0 Transactions</div><span class="trend">↗ Live</span></div><div class="card metric"><div class="label">▣ &nbsp;Spending</div><span class="dots">···</span><strong id="spending">$0</strong><div class="sub" id="spendingCount">0 Transactions</div><span class="trend down">↘ Live</span></div></div>
-<div class="card assets"><div class="card-head"><div><h2>Your Assets</h2><span class="sub">Overview of your financial activity</span></div><button class="pillbtn" onclick="navigate('transactions')">View all ↗</button></div><div class="tabs" id="periodTabs"></div><div class="chart-wrap"><div class="bar-chart" id="bars"></div><div class="months" id="months"></div></div><div class="accounts-list" id="accountRows"></div></div></div>
+<div class="card assets"><div class="card-head"><div><h2>Your Assets</h2><span class="sub">Overview of your financial activity</span></div><button class="pillbtn" onclick="navigate('transactions')">View all ↗</button></div><div class="tabs" id="periodTabs"></div><div class="mf-chart-legend" aria-label="Chart legend"><span><i class="mf-legend-income"></i>Income</span><span><i class="mf-legend-spending"></i>Spending</span></div><div class="chart-wrap"><div class="bar-chart" id="bars"></div><div class="months" id="months"></div></div><div class="accounts-list" id="accountRows"></div></div></div>
 <div class="right"><div class="card balance"><div class="card-head"><div><h2>All accounts</h2><span class="sub">Account balances</span></div><span class="dots" style="position:static">···</span></div><div class="donut-area"><div class="donut" id="donut"><div class="donut-inner"><b id="totalBalance">$0</b><small>Total balance</small></div></div><div class="legend" id="legend"></div></div></div><div class="card latest"><div class="card-head"><div><h2>Latest transactions</h2><span class="sub">Catch up on your latest transactions</span></div></div><div id="latestRows"></div><button class="pillbtn" style="width:100%;margin:9px 0" onclick="navigate('transactions')">View all transactions →</button></div></div></div></section>
 <section id="transactions" class="page"><div class="card panel"><div class="card-head" style="margin-bottom:20px"><div><h2>Transactions</h2><span class="sub">Track every dollar, all in one place</span></div><button class="primary" onclick="openModal()">+ Add transaction</button></div><div class="mf-filterbar"><label>From<input id="filterFrom22" type="date" onchange="renderFilters22()"></label><label>To<input id="filterTo22" type="date" onchange="renderFilters22()"></label><label>Category<select id="filterCategory22" onchange="renderFilters22()"><option value="">All categories</option></select></label><label>Account<select id="filterAccount22" onchange="renderFilters22()"><option value="">All accounts</option></select></label><label>Type<select id="filterType22" onchange="renderFilters22()"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></label><label>Min amount<input id="filterMin22" type="number" min="0" step=".01" placeholder="0" oninput="renderFilters22()"></label><label>Max amount<input id="filterMax22" type="number" min="0" step=".01" placeholder="Any" oninput="renderFilters22()"></label><button class="secondary" type="button" onclick="clearFilters22()">Clear</button></div><div id="filterCount22" class="sub" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th>Amount</th><th></th></tr></thead><tbody id="transactionTable"></tbody></table></div></div></section>
 <section id="accounts" class="page"><div class="card panel"><div class="card-head"><div><h2>Accounts</h2><span class="sub">Your balances at a glance</span></div><button class="primary" onclick="openAccountModal()">+ Add account</button></div><div id="accountsFull" style="margin-top:20px"></div></div></section>

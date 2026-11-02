@@ -5,6 +5,62 @@
 :root{--bg:#f7f9f8;--white:#fff;--ink:#202725;--muted:#8b9691;--line:#edf0ed;--green:#17885f;--mint:#e8f6ee;--shadow:0 6px 28px rgba(28,54,40,.035)}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font-family:'DM Sans',Arial,sans-serif;font-size:13px}button,input,select{font:inherit}button{cursor:pointer}.shell{display:flex;min-height:100vh;max-width:1660px;margin:auto;background:white}.sidebar{width:214px;flex-shrink:0;border-right:1px solid var(--line);padding:30px 15px 22px;display:flex;flex-direction:column;gap:27px;background:#fff}.brand{display:flex;align-items:center;gap:10px;padding:0 11px;font-weight:800;font-size:17px;letter-spacing:-.7px}.brand-icon{height:31px;width:31px;border-radius:9px;background:#222927;color:white;display:grid;place-items:center;font-size:19px;transform:rotate(-7deg)}.brand-icon span{transform:rotate(7deg)}.menu{display:grid;gap:4px}.nav{border:0;background:transparent;text-align:left;color:#6b7770;border-radius:9px;padding:11px 13px;display:flex;gap:12px;align-items:center;font-weight:600;font-size:12px}.nav:hover{background:#f7f9f8}.nav.active{background:#f0f4f1;color:#202a25}.nav svg{width:16px;height:16px;stroke-width:1.8}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:17px}.main{min-width:0;flex:1;padding:28px 34px 44px;background:#fff}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:15px}.top h1{font:800 26px Manrope,Arial;margin:0;letter-spacing:-1.1px}.top-right{display:flex;align-items:center;gap:12px}.search{border:1px solid var(--line);border-radius:9px;padding:10px 13px;display:flex;gap:8px;align-items:center;color:#9aa49e;background:#fff;width:210px}.search input{width:100%;border:0;outline:0;font-size:12px}.avatar{background:#eaf5ed;color:#167c58;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800}.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.95fr);gap:20px}.left{display:grid;gap:20px;min-width:0}.right{display:grid;gap:20px;align-content:start;min-width:0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{border:1px solid #e9eeea;border-radius:13px;background:white;box-shadow:var(--shadow)}.metric{padding:20px 21px;min-height:138px;position:relative}.label{font-size:12px;font-weight:700;color:#333f38;display:flex;align-items:center;gap:7px}.dots{position:absolute;right:19px;top:18px;color:#a7b1a9;font-size:19px}.metric strong{font:800 28px Manrope,Arial;letter-spacing:-1.1px;display:block;margin:11px 0 5px}.sub{color:var(--muted);font-size:11px}.trend{position:absolute;right:18px;bottom:20px;color:#158e61;background:#eaf8f0;padding:5px 8px;border-radius:7px;font-size:11px;font-weight:800}.trend.down{background:#fff1ef;color:#e3665e}.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.card-head h2{font:800 15px Manrope;margin:0 0 5px;letter-spacing:-.4px}.pillbtn{border:1px solid #e7ece8;border-radius:8px;background:#fff;padding:8px 12px;font-size:11px;font-weight:700;color:#5e6b62}.assets{padding:23px 23px 18px}.tabs{display:flex;gap:4px;margin:20px 0 18px}.tab{border:0;background:transparent;padding:8px 13px;color:#8b9790;font-size:11px;border-radius:7px}.tab.selected{background:#eef3ef;color:#1e2c24;font-weight:800}.chart-wrap{height:245px;position:relative}.bar-chart{display:flex;align-items:flex-end;gap:9px;height:200px;border-bottom:1px solid #edf0ee;background:repeating-linear-gradient(to top,transparent 0,transparent 49px,#f0f3f0 50px);padding:0 7px}.bar-col{height:100%;flex:1;display:flex;align-items:flex-end;gap:3px;justify-content:center;position:relative}.bar{width:44%;border-radius:4px 4px 0 0;background:#b6ecd5;transition:height .4s}.bar.second{background:#51c795}.bar-col.highlight .bar.second{background:#087b53}.months{display:flex;gap:9px;padding:10px 7px;color:#a2aca5;font-size:10px;text-align:center}.months span{flex:1}.bar-tooltip{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;box-shadow:0 3px 15px #00000012;border:1px solid #edf0ee;border-radius:5px;padding:5px 8px;font-size:10px;font-weight:800;z-index:2}.accounts-list{border-top:1px solid var(--line);margin-top:15px}.account-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f3f1}.bank-icon{width:34px;height:25px;border-radius:5px;background:#f5f6f5;display:grid;place-items:center;font-weight:900;font-size:10px;color:#25322a}.bank-icon.mc{color:#e87538}.bank-icon.ax{color:#2d73b9}.account-name{font-weight:800;font-size:11px}.account-sub{font-size:10px;color:#a0aaa3;margin-top:3px}.amount{margin-left:auto;text-align:right;font-size:12px;font-weight:800}.amount small{display:block;color:#a4aea7;font-size:10px;font-weight:400;margin-top:4px}.balance{padding:22px 22px 17px}.donut-area{display:flex;align-items:center;gap:17px;margin-top:20px}.donut{height:174px;width:174px;flex-shrink:0;border-radius:50%;background:conic-gradient(#0d8458 0 24%,#21a86e 24% 45%,#5fcea0 45% 65%,#a7e7cb 65% 83%,#e0f7eb 83% 100%);display:grid;place-items:center;position:relative}.donut:before{content:"";position:absolute;inset:34px;border-radius:50%;background:white}.donut-inner{position:relative;text-align:center}.donut-inner b{display:block;font:800 20px Manrope;letter-spacing:-.8px}.donut-inner small{color:#9ca7a0;font-size:10px}.legend{flex:1;display:grid;gap:15px}.legend-row{display:flex;gap:8px;align-items:center;font-size:11px;color:#6b766e}.square{height:8px;width:8px;border-radius:2px;flex-shrink:0}.legend-row b{margin-left:auto;color:#303b33;font-size:10px}.latest{padding:22px 21px 10px}.tx{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #f0f2ef}.tx:last-child{border-bottom:0}.tx-logo{height:36px;width:36px;display:grid;place-items:center;background:#f5f8f5;border-radius:9px;font-size:17px}.tx-title{font-weight:800;font-size:12px}.tx-sub{color:#a0aaa2;font-size:10px;margin-top:4px}.tx-money{margin-left:auto;font-weight:800;font-size:12px;white-space:nowrap}.tx-money.in{color:#159362}.footer{margin-top:26px;color:#a3aca6;font-size:11px;display:flex;justify-content:space-between}.page{display:none}.page.active{display:block}.page-heading{font:800 20px Manrope;letter-spacing:-.7px;margin:0 0 8px}.page-desc{color:#929e95;margin:0 0 23px}.panel{padding:24px}.actions{display:flex;gap:9px;flex-wrap:wrap}.primary{background:#16885f;border:1px solid #16885f;color:white;border-radius:8px;padding:10px 14px;font-weight:800;font-size:12px}.secondary{background:white;border:1px solid #e3eae5;color:#334238;border-radius:8px;padding:10px 14px;font-weight:700;font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field{display:grid;gap:7px;color:#66746b;font-size:11px;font-weight:700}.field input,.field select{width:100%;padding:11px 12px;border:1px solid #e3eae5;border-radius:8px;outline-color:#159362;background:white;color:#24332a}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#96a299;font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:14px 12px;border-bottom:1px solid var(--line)}td{padding:15px 12px;border-bottom:1px solid var(--line);font-size:12px}tr:last-child td{border-bottom:0}.category-tag{background:#edf7f0;color:#23805c;padding:6px 9px;border-radius:7px;font-size:10px;font-weight:800}.budget-row{padding:17px 0;border-bottom:1px solid var(--line)}.budget-info{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:800}.progress{height:9px;border-radius:10px;background:#edf2ee;overflow:hidden}.progress div{height:100%;background:#36bb84;border-radius:10px}.muted{color:#9aa59d}.empty{text-align:center;padding:28px;color:#9aa59d}.notice{padding:13px 16px;background:#eff9f2;border-radius:9px;color:#32855e;font-size:12px;margin-bottom:16px}.modal-overlay{display:none;position:fixed;inset:0;background:#13251c88;z-index:10;align-items:center;justify-content:center;padding:20px}.modal-overlay.open{display:flex}.modal{width:min(480px,100%);padding:27px;background:white;border-radius:16px;box-shadow:0 20px 90px #0002}.modal h2{margin:0 0 22px;font:800 19px Manrope}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}.hide{display:none!important}
 @media(max-width:1100px){.main{padding:25px 22px}.sidebar{width:178px}.grid{grid-template-columns:minmax(0,1fr)}.right{grid-template-columns:1fr 1fr}.donut{height:145px;width:145px}.donut:before{inset:29px}}@media(max-width:700px){.shell{display:block}.sidebar{width:100%;padding:12px;gap:10px;border-right:0;border-bottom:1px solid var(--line)}.brand{font-size:15px}.menu{display:flex;overflow:auto}.nav{white-space:nowrap;padding:9px}.side-bottom{display:none}.main{padding:22px 14px}.top h1{font-size:23px}.search{width:140px}.metrics,.right{grid-template-columns:1fr}.grid{gap:15px}.metric{min-height:125px}.donut-area{justify-content:space-around}.form-grid{grid-template-columns:1fr}}
+
+/* MoneyFlow 2.0: responsive layout, touch targets and keyboard focus */
+html{overflow-x:hidden}body{min-width:0}button,input,select{max-width:100%}
+:where(button,input,select):focus-visible{outline:3px solid #43b88b;outline-offset:2px}
+button{touch-action:manipulation}
+@media(max-width:850px){
+ .shell{display:block;min-width:0}
+ .sidebar{width:100%;padding:13px 16px 10px;gap:12px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:6;background:#fff}
+ .brand{font-size:16px}
+ .menu{display:flex;overflow-x:auto;gap:5px;scrollbar-width:thin;overscroll-behavior-x:contain;padding-bottom:5px}
+ .nav{white-space:nowrap;min-height:42px;padding:10px 12px;flex-shrink:0}
+ .side-bottom{display:none}
+ .main{padding:24px 18px 44px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .right{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .search{width:min(210px,36vw)}
+ .modal-overlay{padding:12px}
+ .modal{max-height:calc(100dvh - 24px);overflow-y:auto}
+}
+@media(max-width:560px){
+ .main{padding:18px 12px 65px}
+ .top{align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+ .top h1{font-size:22px;min-width:0}
+ .top-right{width:100%;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ .top-right .search{width:auto;min-width:0;flex:1}
+ .top-right .pillbtn{min-height:40px}
+ .grid,.left,.right{grid-template-columns:minmax(0,1fr);gap:14px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .metric{min-height:125px;padding:16px 13px}
+ .metric strong{font-size:clamp(18px,5vw,25px);overflow-wrap:anywhere}
+ .metric .trend{right:9px;bottom:8px;font-size:10px}
+ .card-head{flex-wrap:wrap}
+ .card-head h2{line-height:1.3}
+ .panel,.assets,.balance,.latest{padding:17px 14px}
+ .donut-area{flex-wrap:wrap;justify-content:center;gap:15px}
+ .donut{height:148px;width:148px}
+ .legend{min-width:140px}
+ .chart-wrap{height:225px}
+ .bar-chart{gap:3px}
+ .months{gap:2px;font-size:9px}
+ .tabs{overflow-x:auto;white-space:nowrap}
+ .tab{padding:10px 11px;flex-shrink:0}
+ .table-wrap{margin:0 -4px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ table{min-width:570px}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
+ .modal{padding:20px 17px}
+ .footer{gap:8px;flex-wrap:wrap}
+ .goal-title,.row-actions{flex-wrap:wrap}
+ .budget-info{gap:10px;flex-wrap:wrap}
+ #mfCloudStatus{right:9px;bottom:9px;max-width:calc(100vw - 18px);font-size:11px}
+ .mfAuthCard{padding:26px 20px}
+}
+@media(max-width:360px){
+ .metrics{grid-template-columns:minmax(0,1fr)}
+ .metric{min-height:116px}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><span>◈</span></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button><button class="nav" onclick="resetData()">↺ &nbsp; Reset demo</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><div class="avatar">MF</div></div></header>
@@ -23,7 +79,7 @@
 <script>
 const icons={Dashboard:'▦',Accounts:'▤',Transactions:'⇄',Budgets:'◫',Bills:'◷',Goals:'◎',Reports:'▥',Settings:'⚙'};
 const demo={currency:'USD',accounts:[{id:1,name:'Everyday Checking',number:'4599 69•• •••• 2698',brand:'VISA',balance:8020},{id:2,name:'Savings Account',number:'6848 26•• •••• 6548',brand:'MC',balance:5700},{id:3,name:'Travel Fund',number:'1256 12•• •••• 3544',brand:'AMEX',balance:3100},{id:4,name:'Emergency Fund',number:'Savings',brand:'BANK',balance:4500}],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},transactions:[{id:1,date:'2026-11-02',name:'Freelance project',category:'Salary',account:1,amount:1800,type:'income'},{id:2,date:'2026-11-01',name:'Amazon',category:'Shopping',account:1,amount:75.9,type:'expense'},{id:3,date:'2026-10-30',name:'Spotify Premium',category:'Subscriptions',account:1,amount:10.99,type:'expense'},{id:4,date:'2026-10-29',name:'Coffee shop',category:'Food & Drinks',account:1,amount:14.5,type:'expense'},{id:5,date:'2026-10-27',name:'Airbnb (Pay later)',category:'Travel',account:2,amount:220,type:'expense'},{id:6,date:'2026-10-26',name:'Notion',category:'Subscriptions',account:1,amount:9,type:'expense'},{id:7,date:'2026-10-25',name:'Monthly salary',category:'Salary',account:1,amount:3800,type:'income'},{id:8,date:'2026-10-24',name:'Groceries',category:'Food & Drinks',account:1,amount:94.8,type:'expense'},{id:9,date:'2026-10-21',name:'Metro pass',category:'Transport',account:1,amount:45,type:'expense'},{id:10,date:'2026-10-18',name:'Apartment rent',category:'Housing',account:1,amount:950,type:'expense'},{id:11,date:'2026-10-16',name:'Online order',category:'Shopping',account:1,amount:125,type:'expense'},{id:12,date:'2026-10-10',name:'Side hustle',category:'Salary',account:1,amount:550,type:'income'}]};
-let data=JSON.parse(JSON.stringify(demo));let current='dashboard',period='Year',modalType='transaction';
+let data={currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)};let current='dashboard',period='Year',modalType='transaction';
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:data.currency||'USD',maximumFractionDigits:2}).format(n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const persist=()=>{if(window.moneyflowCloudSave)window.moneyflowCloudSave()};
@@ -72,7 +128,7 @@ function addToGoal(id){let g=data.goals.find(x=>x.id===id),v=prompt('Amount to a
 const originalSave=saveModal;
 saveModal=function(){if(modalType==='bill'||modalType==='goal'){let name=document.getElementById('mName').value.trim(),amount=Number(document.getElementById('mAmount').value),id=Number(document.getElementById('mId').value);if(!name||!Number.isFinite(amount)||amount<=0){alert('Enter a valid name and positive amount');return}if(modalType==='bill'){let day=Number(document.getElementById('mDay').value);if(!Number.isInteger(day)||day<1||day>28){alert('Due day must be between 1 and 28');return}let obj={id:id||Date.now(),name,amount,day,category:document.getElementById('mCategory').value,account:data.accounts[0]?.id};if(id)data.bills=data.bills.map(b=>b.id===id?obj:b);else data.bills.push(obj)}else{let saved=Number(document.getElementById('mSaved').value);if(!Number.isFinite(saved)||saved<0){alert('Savings must be zero or higher');return}let obj={id:id||Date.now(),name,target:amount,saved};if(id)data.goals=data.goals.map(g=>g.id===id?obj:g);else data.goals.push(obj)}persist();closeModal();render();return}originalSave()};
 function backupJSON(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moneyflow-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-async function restoreJSON(el){let file=el.files?.[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!Array.isArray(d.transactions)||!Array.isArray(d.accounts)||!d.budgets||!['USD','EUR','GBP'].includes(d.currency))throw Error('Invalid MoneyFlow backup');if(!confirm('Replace current data with this backup?'))return;data=d;if(!Array.isArray(data.bills))data.bills=[];if(!Array.isArray(data.goals))data.goals=[];if(!data.budgetMonth)data.budgetMonth=new Date().toISOString().slice(0,7);persist();render();alert('Backup restored')}catch(e){alert('Could not import backup: '+e.message)}finally{el.value=''}}
+async function restoreJSON(el){let file=el.files?.[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!window.moneyflowValidateBackup?.(d))throw Error('Invalid MoneyFlow backup');if(!confirm('Replace current data with this backup?'))return;data=d;if(!Array.isArray(data.bills))data.bills=[];if(!Array.isArray(data.goals))data.goals=[];if(!data.budgetMonth)data.budgetMonth=new Date().toISOString().slice(0,7);persist();render();alert('Backup restored')}catch(e){alert('Could not import backup: '+e.message)}finally{el.value=''}}
 render();
 </script>
 <style>
@@ -105,8 +161,13 @@ const gate=document.getElementById('mfAuthGate'),msg=document.getElementById('mf
 const showStatus=s=>{status.hidden=false;status.textContent=s};
 let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null;
 const empty=()=>({currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)});
-const valid=d=>d&&typeof d==='object'&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);
-function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;data=empty();render()}
+const valid=d=>d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&!Array.isArray(d.budgets)&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);
+const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=100000&&d.bills.length<=10000&&d.goals.length<=10000&&
+ d.accounts.every(a=>Number.isSafeInteger(a.id)&&typeof a.name==='string'&&a.name.length<=200&&Number.isFinite(Number(a.balance)))&&
+ d.transactions.every(t=>Number.isSafeInteger(t.id)&&Number.isSafeInteger(Number(t.account))&&typeof t.name==='string'&&t.name.length<=500&&typeof t.category==='string'&&t.category.length<=100&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&['income','expense'].includes(t.type)&&Number.isFinite(Number(t.amount)))&&
+ d.bills.every(b=>Number.isSafeInteger(b.id)&&typeof b.name==='string'&&Number.isFinite(Number(b.amount))&&Number.isInteger(Number(b.day))&&Number(b.day)>=1&&Number(b.day)<=28)&&
+ d.goals.every(g=>Number.isSafeInteger(g.id)&&typeof g.name==='string'&&Number.isFinite(Number(g.target))&&Number.isFinite(Number(g.saved)));
+function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);data=empty();render()}
 async function enter(user){
  if(!user)return showAuth();
  if(busy&&activeUser===user.id)return;
@@ -115,11 +176,13 @@ async function enter(user){
   const {data:row,error}=await client.from('app_state').select('data').eq('user_id',user.id).maybeSingle();
   if(error)throw error;
   if(v!==version)return;
-  data=row?.data&&valid(row.data)?row.data:empty();
+  if(row?.data&&!valid(row.data))throw Error('Your saved data has an unexpected format. Nothing was overwritten.');
+  data=row?.data||empty();
   render();loaded=true;gate.hidden=true;showStatus('✓ Connected · Cloud sync');
  }catch(e){msg.textContent='Could not load data: '+e.message;showStatus('⚠ Cloud connection error');}
  finally{busy=false}
 }
+window.moneyflowValidateBackup=restoreSafe;
 window.moneyflowCloudSave=()=>{
  if(!loaded||!activeUser)return;
  clearTimeout(timer);
@@ -173,7 +236,7 @@ async function init(){
   }
  });
  const top=document.querySelector('.top-right');
- const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);await queue.catch(()=>{});await client.auth.signOut()};top.appendChild(b);
+ const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);if(loaded&&activeUser){const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {error}=await client.from('app_state').upsert({user_id:uid,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}await client.auth.signOut()};top.appendChild(b);
 }
 init().catch(e=>msg.textContent=e.message);
 })();

@@ -20,3 +20,24 @@ self.addEventListener('fetch',event=>{
   event.respondWith(caches.match(request).then(cached=>cached||fetch(request)));
  }
 });
+self.addEventListener('push',event=>{
+ let payload={};
+ try{payload=event.data?.json()||{}}catch{payload={}}
+ const allowed=['budget','bills','weekly'];
+ if(!allowed.includes(payload.type))return;
+ const title='MoneyFlow';
+ const body=typeof payload.body==='string'?payload.body.slice(0,180):'You have a new finance reminder.';
+ event.waitUntil(self.registration.showNotification(title,{
+  body,icon:'/icon-192.png',badge:'/icon-192.png',
+  tag:'moneyflow-'+payload.type,renotify:false,
+  data:{url:'/'}
+ }));
+});
+self.addEventListener('notificationclick',event=>{
+ event.notification.close();
+ event.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(async clients=>{
+  const existing=clients.find(c=>new URL(c.url).origin===self.location.origin);
+  if(existing){await existing.focus();return}
+  await self.clients.openWindow('/');
+ }));
+});

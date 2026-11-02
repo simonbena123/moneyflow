@@ -214,7 +214,7 @@ render();
 #mfAuthMsg{min-height:20px;font-size:12px;color:#b34d3c;margin-top:10px}
 #mfCloudStatus{position:fixed;right:15px;bottom:14px;z-index:9000;background:white;border:1px solid #e2e9e4;border-radius:9px;padding:8px 12px;box-shadow:0 4px 20px #0001;font-size:12px}
 </style>
-<div id="mfAuthGate"><div class="mfAuthCard"><h1>◈ MoneyFlow</h1><p>Securely manage your money across devices.</p>
+<div id="mfAuthGate"><div class="mfAuthCard"><h1>◈ MoneyFlow</h1><p>Track your spending, budgets and goals in one place.</p><p style="font-size:12px;color:#718879;margin:0 0 15px">Free beta · No payment required · Your data is private to your account</p>
 <form id="mfAuthForm"><input id="mfEmail" type="email" autocomplete="email" placeholder="Email address" required>
 <input id="mfPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Password" required>
 <button id="mfAuthSubmit" type="submit">Sign in</button></form>
@@ -274,6 +274,14 @@ document.getElementById('mfToggle').onclick=()=>{
  document.getElementById('mfToggle').textContent=signup?'Already have an account? Sign in':'New here? Create an account';
  msg.textContent='';
 };
+// Beta onboarding: help new users begin without importing sample finances.
+const mfBetaHint=document.createElement('div');mfBetaHint.id='mfBetaHint';mfBetaHint.setAttribute('role','status');mfBetaHint.style.cssText='display:none;margin:12px 0;padding:14px 16px;border:1px solid #b5dec4;background:#effbf2;border-radius:12px;color:#20583a;font-size:13px;line-height:1.7';
+mfBetaHint.textContent='Welcome to MoneyFlow! Start by adding your first account, then record a transaction and set a monthly budget. Your changes sync to your account.';
+const mfMain=document.querySelector('main')||document.querySelector('.content')||document.querySelector('.main');
+if(mfMain)mfMain.prepend(mfBetaHint);
+const mfRenderBetaHint=()=>{if(!mfBetaHint.isConnected)return;mfBetaHint.style.display=(document.getElementById('mfAuthGate')?.style.display==='none'&&data.accounts.length===0)?'block':'none'};
+const mfOriginalRenderBeta=render;
+render=function(){mfOriginalRenderBeta();mfRenderBetaHint()};
 document.getElementById('mfAuthForm').onsubmit=async e=>{
  e.preventDefault();if(!client)return;
  const email=document.getElementById('mfEmail').value.trim(),password=document.getElementById('mfPassword').value;

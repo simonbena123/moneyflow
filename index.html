@@ -342,6 +342,29 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  .modal .modal-actions button{min-height:44px;border-radius:11px}
 }
 @media(max-width:360px){.modal .form-grid{grid-template-columns:1fr}.modal .field:first-of-type{grid-column:auto}}
+</style><style>
+/* MoneyFlow motion system: short, subtle, and accessibility-aware */
+@keyframes mfPageEnter{from{opacity:.35;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mfModalEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes mfMenuEnter{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes mfBackdropEnter{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .page.active{animation:mfPageEnter .24s cubic-bezier(.2,.8,.2,1) both}
+ #dashboard.active{animation:mfPageEnter .24s cubic-bezier(.2,.8,.2,1) both}
+ .modal-overlay.open{animation:mfBackdropEnter .18s ease-out both}
+ .modal-overlay.open>.modal{animation:mfModalEnter .26s cubic-bezier(.2,.8,.2,1) both}
+ .mf-more-menu:not([hidden]){animation:mfMenuEnter .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom right}
+ .mf-more-backdrop:not([hidden]){animation:mfBackdropEnter .18s ease-out both}
+ .mf-bottom-item,.mf-bottom-add-circle,.nav,.primary,.secondary,.pillbtn,.tab{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+ .mf-bottom-item:active,.nav:active,.primary:active,.secondary:active,.pillbtn:active{transform:scale(.96)}
+ .mf-more-menu button{transition:background-color .16s ease,transform .16s ease}
+ .mf-more-menu button:active{transform:scale(.985)}
+ .card{transition:box-shadow .2s ease,border-color .2s ease}
+ .progress>div,.bar{transition:width .35s ease,height .35s ease}
+}
+@media(prefers-reduced-motion:reduce){
+ .page,.modal-overlay,.modal,.mf-more-menu,.mf-more-backdrop,.mf-bottom-item,.mf-bottom-add-circle,.nav,.primary,.secondary,.pillbtn,.tab,.card,.progress>div,.bar{animation:none!important;transition:none!important}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>

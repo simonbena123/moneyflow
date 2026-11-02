@@ -433,6 +433,46 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  #transactions .card-head .primary{flex:none}
  #transactions .table-wrap{max-width:100%;min-width:0}
 }
+</style><style>
+@media(min-width:851px){
+ body{background:#eef5f0}
+ .shell{max-width:1680px;background:#f5f9f6;min-height:100vh}
+ .sidebar{width:244px;position:sticky;top:0;height:100vh;padding:29px 17px;background:linear-gradient(180deg,#fff,#f7fbf8);border-right:1px solid #e1ece5;gap:32px}
+ .brand{font-size:20px;color:#0b4630;padding:0 10px}
+ .menu{gap:7px}
+ .nav{min-height:44px;padding:12px 13px;border-radius:11px;font-size:13px;transition:background .2s,color .2s}
+ .nav:hover{background:#e8f6ed;color:#09623f}
+ .nav.active{background:linear-gradient(115deg,#087448,#0a9560);color:#fff;box-shadow:0 5px 14px #08744822}
+ .main{padding:31px clamp(22px,3vw,50px) 55px;background:#f5f9f6}
+ .top{margin-bottom:24px}
+ .top h1{font-size:29px;color:#123c2b}
+ .search{width:260px;border-radius:13px;border-color:#e1ebe4;min-height:43px}
+ .card{border-color:#e2ece5;border-radius:19px;box-shadow:0 6px 25px #173c2610}
+ .grid{grid-template-columns:minmax(0,1.28fr) minmax(315px,1fr);gap:19px}
+ .left,.right{gap:19px}
+ .metrics{gap:13px}
+ .metric{min-height:128px;border-radius:17px}
+ .assets,.balance,.latest{padding:24px}
+ .balance{background:linear-gradient(125deg,#07543a,#0a8d57);color:#fff;position:relative;overflow:hidden}
+ .balance .card-head h2,.balance .donut-inner b{color:#fff}
+ .balance .card-head .sub,.balance .donut-inner small{color:#d0ecdb}
+ .balance .donut:before{background:#07583e}
+ .balance .legend-row,.balance .legend-row b{color:#ecfff2}
+ .balance .dots{color:#c5e9d4}
+ .mf-personal-greeting{margin-bottom:20px}
+ .mf-personal-greeting>span{font-size:27px}
+ .mf-month-card{padding:24px;display:flex;flex-direction:column;gap:12px}
+ .mf-month-heading{display:flex;justify-content:space-between;align-items:center;font:800 15px Manrope;color:#163d2a}
+ .mf-month-heading span:last-child{font:600 11px 'DM Sans';color:#7a9383}
+ .mf-month-value{font:800 30px Manrope;letter-spacing:-1px;color:#153f2b}
+ .mf-month-detail{display:flex;justify-content:space-between;gap:12px;color:#7c9485;font-size:12px}
+ .mf-month-detail strong{color:#087f4f}
+ .mf-month-track{height:10px;border-radius:99px;background:#e5eee7;overflow:hidden}
+ .mf-month-track>div{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22b86c,#0c9255);transition:width .35s}
+ .mf-month-foot{color:#8ba095;font-size:11px}
+ #dashboard .latest{min-width:0}
+}
+@media(max-width:850px){.mf-month-card{padding:18px;display:grid;gap:10px}.mf-month-heading,.mf-month-detail{display:flex;justify-content:space-between}.mf-month-heading{font-weight:800}.mf-month-value{font:800 25px Manrope}.mf-month-track{height:9px;border-radius:20px;background:#e6efe8;overflow:hidden}.mf-month-track>div{height:100%;background:#17a965;border-radius:20px}.mf-month-foot,.mf-month-heading span:last-child{font-size:11px;color:#829588}}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>
@@ -450,7 +490,7 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>
 <section id="dashboard" class="page active"><div id="mfPersonalGreeting" class="mf-personal-greeting" hidden><span id="mfGreetingText"></span><small id="mfGreetingSubtitle">Here’s your financial overview.</small></div><div class="grid"><div class="left"><div class="metrics"><div class="card metric"><div class="label">▣ &nbsp;Income</div><span class="dots">···</span><strong id="income">$0</strong><div class="sub" id="incomeCount">0 Transactions</div><span class="trend">↗ Live</span></div><div class="card metric"><div class="label">▣ &nbsp;Spending</div><span class="dots">···</span><strong id="spending">$0</strong><div class="sub" id="spendingCount">0 Transactions</div><span class="trend down">↘ Live</span></div></div>
 <div class="card assets"><div class="card-head"><div><h2>Your Assets</h2><span class="sub">Overview of your financial activity</span></div><button class="pillbtn" onclick="navigate('transactions')">View all ↗</button></div><div class="tabs" id="periodTabs"></div><div class="mf-chart-legend" aria-label="Chart legend"><span><i class="mf-legend-income"></i>Income</span><span><i class="mf-legend-spending"></i>Spending</span></div><div class="chart-wrap"><div class="bar-chart" id="bars"></div><div class="months" id="months"></div></div><div class="accounts-list" id="accountRows"></div></div></div>
-<div class="right"><div class="card balance"><div class="card-head"><div><h2>All accounts</h2><span class="sub">Account balances</span></div><span class="dots" style="position:static">···</span></div><div class="donut-area"><div class="donut" id="donut"><div class="donut-inner"><b id="totalBalance">$0</b><small>Total balance</small></div></div><div class="legend" id="legend"></div></div></div><div class="card latest"><div class="card-head"><div><h2>Latest transactions</h2><span class="sub">Catch up on your latest transactions</span></div></div><div id="latestRows"></div><button class="pillbtn" style="width:100%;margin:9px 0" onclick="navigate('transactions')">View all transactions →</button></div></div></div></section>
+<div class="right"><div class="card mf-month-card" id="mfMonthCard"><div class="mf-month-heading"><span>This month</span><span id="mfMonthLabel"></span></div><div class="mf-month-value" id="mfMonthSpent">—</div><div class="mf-month-detail"><span id="mfMonthBudget">Monthly spending</span><strong id="mfMonthPercent"></strong></div><div class="mf-month-track"><div id="mfMonthProgress"></div></div><div class="mf-month-foot" id="mfMonthFoot">Based on your recorded expenses</div></div><div class="card balance"><div class="card-head"><div><h2>All accounts</h2><span class="sub">Account balances</span></div><span class="dots" style="position:static">···</span></div><div class="donut-area"><div class="donut" id="donut"><div class="donut-inner"><b id="totalBalance">$0</b><small>Total balance</small></div></div><div class="legend" id="legend"></div></div></div><div class="card latest"><div class="card-head"><div><h2>Latest transactions</h2><span class="sub">Catch up on your latest transactions</span></div></div><div id="latestRows"></div><button class="pillbtn" style="width:100%;margin:9px 0" onclick="navigate('transactions')">View all transactions →</button></div></div></div></section>
 <section id="transactions" class="page"><div class="card panel"><div class="card-head" style="margin-bottom:20px"><div><h2>Transactions</h2><span class="sub">Track every dollar, all in one place</span></div><button class="primary" onclick="openModal()">+ Add transaction</button></div><div class="mf-filterbar"><label>From<input id="filterFrom22" type="date" onchange="renderFilters22()"></label><label>To<input id="filterTo22" type="date" onchange="renderFilters22()"></label><label>Category<select id="filterCategory22" onchange="renderFilters22()"><option value="">All categories</option></select></label><label>Account<select id="filterAccount22" onchange="renderFilters22()"><option value="">All accounts</option></select></label><label>Type<select id="filterType22" onchange="renderFilters22()"><option value="">All types</option><option value="income">Income</option><option value="expense">Expense</option></select></label><label>Min amount<input id="filterMin22" type="number" min="0" step=".01" placeholder="0" oninput="renderFilters22()"></label><label>Max amount<input id="filterMax22" type="number" min="0" step=".01" placeholder="Any" oninput="renderFilters22()"></label><button class="secondary" type="button" onclick="clearFilters22()">Clear</button></div><div id="filterCount22" class="sub" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th>Amount</th><th></th></tr></thead><tbody id="transactionTable"></tbody></table></div></div></section>
 <section id="accounts" class="page"><div class="card panel"><div class="card-head"><div><h2>Accounts</h2><span class="sub">Your balances at a glance</span></div><button class="primary" onclick="openAccountModal()">+ Add account</button></div><div id="accountsFull" style="margin-top:20px"></div></div></section>
 <section id="budgets" class="page"><div class="card panel"><div class="card-head"><div><h2>Monthly budgets</h2><span class="sub">Stay in control of your spending</span></div><button class="primary" onclick="openBudgetModal()">Edit budgets</button></div><div id="budgetAlerts" aria-live="polite"></div><div id="budgetsFull" style="margin-top:15px"></div></div></section>
@@ -907,4 +947,20 @@ function mfUpdateGreeting(){
 const mfGreetingPreviousRender=render;
 render=function(){mfGreetingPreviousRender();mfUpdateGreeting()};
 mfUpdateGreeting();
+</script><script>
+function mfRenderMonthlyOverview(){
+ const el=document.getElementById('mfMonthCard');if(!el||typeof data==='undefined')return;
+ const now=new Date(),month=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const spending=data.transactions.filter(t=>t.type==='expense'&&String(t.date||'').startsWith(month)).reduce((s,t)=>s+Number(t.amount||0),0);
+ const budget=Object.values(data.budgets||{}).reduce((s,v)=>s+Math.max(0,Number(v)||0),0);
+ document.getElementById('mfMonthLabel').textContent=now.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ document.getElementById('mfMonthSpent').textContent=money(spending);
+ document.getElementById('mfMonthBudget').textContent=budget?'of '+money(budget)+' budget':'Recorded expenses';
+ document.getElementById('mfMonthPercent').textContent=budget?Math.round(spending/budget*100)+'%':'';
+ document.getElementById('mfMonthProgress').style.width=budget?Math.min(100,spending/budget*100)+'%':'0%';
+ document.getElementById('mfMonthFoot').textContent=budget?(spending<=budget?money(budget-spending)+' remaining this month':money(spending-budget)+' over budget'):'Set budgets to track monthly progress';
+}
+const mfDesktopPreviousRender=render;
+render=function(){mfDesktopPreviousRender();mfRenderMonthlyOverview()};
+mfRenderMonthlyOverview();
 </script></body></html>

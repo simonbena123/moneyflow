@@ -61,7 +61,56 @@ button{touch-action:manipulation}
  .metrics{grid-template-columns:minmax(0,1fr)}
  .metric{min-height:116px}
 }
-</style></head><body>
+</style><style>/* FLOWMETRIC premium visual redesign */
+:root{--bg:#f3f7f4;--ink:#172b20;--muted:#83948a;--line:#e7eee8;--green:#0d8558;--mint:#e6f6ec;--shadow:0 12px 38px #153c270b}
+body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
+.shell{max-width:1760px;box-shadow:0 0 70px #12382008}
+.sidebar{background:linear-gradient(180deg,#fcfefd,#f7faf8);border-right-color:#e5eee7;padding-top:34px;gap:34px}
+.brand{font-size:19px;letter-spacing:-.9px;color:#163b29}
+.brand-icon{background:linear-gradient(145deg,#0b5c41,#18a776);border-radius:11px;box-shadow:0 7px 17px #0c7b5140}
+.nav{border-radius:11px;color:#718579;font-weight:700;transition:background .18s,color .18s}
+.nav:hover{background:#eaf4ed;color:#155c3d}
+.nav.active{background:linear-gradient(105deg,#e1f3e9,#f0faf3);color:#096944;box-shadow:inset 3px 0 #159667}
+.main{background:radial-gradient(ellipse at 85% 0%,#f4fbf6 0%,#fff 43%);padding:35px clamp(20px,3.2vw,52px) 46px}
+.top{margin-bottom:30px}.top h1{font-size:clamp(24px,2.2vw,31px);letter-spacing:-1.25px;color:#183527}
+.search{border-color:#e5eee8;border-radius:12px;box-shadow:0 3px 12px #12382008;padding:11px 14px}
+.search:focus-within{border-color:#79c4a2;box-shadow:0 0 0 3px #24b47e18}
+.avatar{background:linear-gradient(140deg,#d8f4e4,#eaf8ee);color:#14714c;border:1px solid #cbead7}
+.card{border:1px solid #e5ede7;border-radius:18px;box-shadow:0 9px 32px #17452d0a;transition:box-shadow .22s}
+.card:hover{box-shadow:0 15px 36px #17452d13}
+.metric{min-height:151px;padding:24px 24px 22px;overflow:hidden}
+.metric:before{content:"";position:absolute;right:-34px;top:-52px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#d8f5e4 0%,#e8f8ee80 55%,transparent 70%);pointer-events:none}
+.metric .label{font-size:12px;color:#697d70}.metric strong{font-size:clamp(24px,2.5vw,34px);letter-spacing:-1.5px;color:#163f2c}
+.metric .trend{border-radius:9px;background:#e4f7ec;color:#128052}.metric .trend.down{background:#fff0ec;color:#c56c5e}
+.card-head h2{font-size:16px;letter-spacing:-.45px;color:#183e2b}
+.pillbtn,.secondary{border-color:#e2ece5;border-radius:10px;color:#476353;transition:all .18s}
+.pillbtn:hover,.secondary:hover{border-color:#b7d9c6;background:#f0f9f3;color:#0d724b}
+.primary{background:linear-gradient(120deg,#0a7c54,#18a46e);border-color:#118a5e;border-radius:10px;box-shadow:0 5px 13px #10865b24;transition:transform .18s,box-shadow .18s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 9px 19px #10865b38}
+.assets,.balance,.latest{padding:25px}.panel{padding:27px}
+.tabs{background:#f5f8f5;border:1px solid #edf1ec;border-radius:11px;padding:4px;width:max-content;max-width:100%;gap:2px}
+.tab{border-radius:8px;padding:9px 12px}.tab.selected{background:#fff;box-shadow:0 2px 7px #193b2614;color:#126947}
+.bar{background:#c3ead5;border-radius:6px 6px 0 0}.bar.second{background:linear-gradient(180deg,#61d5a2,#22a773);border-radius:6px 6px 0 0}.bar-col.highlight .bar.second{background:linear-gradient(180deg,#15ad73,#08774e)}
+.bar-tooltip{border-radius:8px;border-color:#d9eee1;box-shadow:0 6px 20px #0c51341c}
+.bank-icon,.tx-logo{border-radius:11px;background:#edf7f0;color:#1c6c49}
+.account-row,.tx{border-bottom-color:#eff3ef}
+.donut{box-shadow:0 0 0 8px #f7fbf8}.donut-inner b{font-size:21px;color:#16462f}
+.category-tag{border-radius:9px;background:#e9f7ee;color:#147d50}
+.progress{background:#e9f2eb;height:10px}.progress div{background:linear-gradient(90deg,#2ec58a,#0b8a5a)}
+.notice{background:linear-gradient(100deg,#e8f7ee,#f5fbf6);border:1px solid #d9efdf;border-radius:11px;color:#236c49}
+.modal-overlay{backdrop-filter:blur(5px);background:#102b2099}.modal{border:1px solid #dceae0;border-radius:20px;box-shadow:0 30px 100px #001e142b}
+.field input,.field select,.month-picker{border-radius:10px;background:#fcfefd}
+.page-heading{font-size:23px;color:#183e2a}.page-desc{line-height:1.6}
+.footer{border-top:1px solid #edf2ee;padding-top:20px}
+#mfAuthGate{background:radial-gradient(circle at 20% 10%,#dcf3e5,#f5f9f6 45%,#e9f5ed)}
+.mfAuthCard{border:1px solid #deebe2;border-radius:24px;box-shadow:0 30px 90px #0e5a3620;padding:40px}
+.mfAuthCard h1{color:#145a3c;letter-spacing:-1.4px}
+.mfAuthCard input{background:#fbfdfb;border-radius:11px}
+.mfAuthCard button:not(.mfLink){background:linear-gradient(110deg,#0b7751,#17a873);border-radius:11px;box-shadow:0 7px 19px #13865b24}
+#mfCloudStatus{border-radius:12px;box-shadow:0 6px 24px #0d52321a}
+@media(max-width:850px){.sidebar{padding-top:14px;gap:12px}.main{padding:24px 18px 44px}}
+@media(max-width:560px){.main{padding:19px 12px 65px}.top{margin-bottom:19px}.top h1{font-size:24px}.metrics{gap:10px}.metric{min-height:135px;padding:18px 14px}.metric strong{font-size:clamp(19px,5vw,27px)}.assets,.balance,.latest,.panel{padding:18px 15px}.card{border-radius:16px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 10px}.mfAuthCard{padding:29px 21px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}</style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><span>◈</span></div>MoneyFlow</div><nav class="menu" id="nav"></nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button><button class="nav" onclick="resetData()">↺ &nbsp; Reset demo</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><div class="avatar">MF</div></div></header>
 <section id="dashboard" class="page active"><div class="grid"><div class="left"><div class="metrics"><div class="card metric"><div class="label">▣ &nbsp;Income</div><span class="dots">···</span><strong id="income">$0</strong><div class="sub" id="incomeCount">0 Transactions</div><span class="trend">↗ Live</span></div><div class="card metric"><div class="label">▣ &nbsp;Spending</div><span class="dots">···</span><strong id="spending">$0</strong><div class="sub" id="spendingCount">0 Transactions</div><span class="trend down">↘ Live</span></div></div>

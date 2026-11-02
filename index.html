@@ -23,10 +23,10 @@
 <script>
 const icons={Dashboard:'▦',Accounts:'▤',Transactions:'⇄',Budgets:'◫',Bills:'◷',Goals:'◎',Reports:'▥',Settings:'⚙'};
 const demo={currency:'USD',accounts:[{id:1,name:'Everyday Checking',number:'4599 69•• •••• 2698',brand:'VISA',balance:8020},{id:2,name:'Savings Account',number:'6848 26•• •••• 6548',brand:'MC',balance:5700},{id:3,name:'Travel Fund',number:'1256 12•• •••• 3544',brand:'AMEX',balance:3100},{id:4,name:'Emergency Fund',number:'Savings',brand:'BANK',balance:4500}],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},transactions:[{id:1,date:'2026-11-02',name:'Freelance project',category:'Salary',account:1,amount:1800,type:'income'},{id:2,date:'2026-11-01',name:'Amazon',category:'Shopping',account:1,amount:75.9,type:'expense'},{id:3,date:'2026-10-30',name:'Spotify Premium',category:'Subscriptions',account:1,amount:10.99,type:'expense'},{id:4,date:'2026-10-29',name:'Coffee shop',category:'Food & Drinks',account:1,amount:14.5,type:'expense'},{id:5,date:'2026-10-27',name:'Airbnb (Pay later)',category:'Travel',account:2,amount:220,type:'expense'},{id:6,date:'2026-10-26',name:'Notion',category:'Subscriptions',account:1,amount:9,type:'expense'},{id:7,date:'2026-10-25',name:'Monthly salary',category:'Salary',account:1,amount:3800,type:'income'},{id:8,date:'2026-10-24',name:'Groceries',category:'Food & Drinks',account:1,amount:94.8,type:'expense'},{id:9,date:'2026-10-21',name:'Metro pass',category:'Transport',account:1,amount:45,type:'expense'},{id:10,date:'2026-10-18',name:'Apartment rent',category:'Housing',account:1,amount:950,type:'expense'},{id:11,date:'2026-10-16',name:'Online order',category:'Shopping',account:1,amount:125,type:'expense'},{id:12,date:'2026-10-10',name:'Side hustle',category:'Salary',account:1,amount:550,type:'income'}]};
-let data;try{data=JSON.parse(localStorage.getItem('moneyflow-data'))||structuredClone(demo)}catch(e){data=JSON.parse(JSON.stringify(demo))}let current='dashboard',period='Year',modalType='transaction';
+let data=JSON.parse(JSON.stringify(demo))let current='dashboard',period='Year',modalType='transaction';
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:data.currency||'USD',maximumFractionDigits:2}).format(n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const persist=()=>localStorage.setItem('moneyflow-data',JSON.stringify(data));
+const persist=()=>{if(window.moneyflowCloudSave)window.moneyflowCloudSave()};
 function navigate(page){current=page;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===page));document.getElementById('pageTitle').textContent=page.charAt(0).toUpperCase()+page.slice(1);renderNav();render();window.scrollTo(0,0)}
 function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('')}
 function iconFor(t){let s=t.toLowerCase();return s.includes('spotify')?'🟢':s.includes('amazon')?'📦':s.includes('coffee')?'☕':s.includes('airbnb')?'🏠':s.includes('notion')?'◩':s.includes('salary')||s.includes('freelance')?'💼':s.includes('grocery')?'🛒':'💳'}
@@ -74,4 +74,108 @@ saveModal=function(){if(modalType==='bill'||modalType==='goal'){let name=documen
 function backupJSON(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moneyflow-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function restoreJSON(el){let file=el.files?.[0];if(!file)return;try{let d=JSON.parse(await file.text());if(!Array.isArray(d.transactions)||!Array.isArray(d.accounts)||!d.budgets||!['USD','EUR','GBP'].includes(d.currency))throw Error('Invalid MoneyFlow backup');if(!confirm('Replace current data with this backup?'))return;data=d;if(!Array.isArray(data.bills))data.bills=[];if(!Array.isArray(data.goals))data.goals=[];if(!data.budgetMonth)data.budgetMonth=new Date().toISOString().slice(0,7);persist();render();alert('Backup restored')}catch(e){alert('Could not import backup: '+e.message)}finally{el.value=''}}
 render();
-</script></body></html>
+</script>
+<style>
+#mfAuthGate{position:fixed;inset:0;background:#f5f8f6;z-index:9999;display:flex;align-items:center;justify-content:center;padding:22px}
+#mfAuthGate[hidden]{display:none!important}
+.mfAuthCard{width:min(440px,100%);background:#fff;border:1px solid #e6eee8;box-shadow:0 20px 70px #1e4b3020;border-radius:20px;padding:34px;font-family:inherit}
+.mfAuthCard h1{font-family:Manrope,sans-serif;font-size:29px;margin:0 0 8px}
+.mfAuthCard p{color:#66776c;line-height:1.6}
+.mfAuthCard input{width:100%;padding:13px 14px;margin:7px 0;border:1px solid #dbe6dd;border-radius:10px;font-size:14px}
+.mfAuthCard button{width:100%;padding:13px;border-radius:10px;border:0;background:#17885f;color:white;font-weight:700;margin-top:12px}
+.mfAuthCard .mfLink{background:none;color:#17885f;padding:7px}
+#mfAuthMsg{min-height:20px;font-size:12px;color:#b34d3c;margin-top:10px}
+#mfCloudStatus{position:fixed;right:15px;bottom:14px;z-index:9000;background:white;border:1px solid #e2e9e4;border-radius:9px;padding:8px 12px;box-shadow:0 4px 20px #0001;font-size:12px}
+</style>
+<div id="mfAuthGate"><div class="mfAuthCard"><h1>◈ MoneyFlow</h1><p>Securely manage your money across devices.</p>
+<form id="mfAuthForm"><input id="mfEmail" type="email" autocomplete="email" placeholder="Email address" required>
+<input id="mfPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Password" required>
+<button id="mfAuthSubmit" type="submit">Sign in</button></form>
+<button class="mfLink" id="mfToggle" type="button">New here? Create an account</button>
+<button class="mfLink" id="mfReset" type="button">Forgot password?</button>
+<div id="mfAuthMsg" role="status"></div></div></div>
+<div id="mfCloudStatus" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const URL='https://aczalekjbylvqfnknhdb.supabase.co';
+const KEY='sb_publishable_afj9NUaUmpxcucgtaIgObQ_NA-eRw2z';
+const gate=document.getElementById('mfAuthGate'),msg=document.getElementById('mfAuthMsg'),status=document.getElementById('mfCloudStatus');
+const showStatus=s=>{status.hidden=false;status.textContent=s};
+let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null;
+const empty=()=>({currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)});
+const valid=d=>d&&typeof d==='object'&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);
+function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;data=empty();render()}
+async function enter(user){
+ if(!user)return showAuth();
+ if(busy&&activeUser===user.id)return;
+ busy=true;loaded=false;activeUser=user.id;const v=++version;gate.hidden=false;msg.textContent='Loading your private dashboard…';
+ try{
+  const {data:row,error}=await client.from('app_state').select('data').eq('user_id',user.id).maybeSingle();
+  if(error)throw error;
+  if(v!==version)return;
+  data=row?.data&&valid(row.data)?row.data:empty();
+  render();loaded=true;gate.hidden=true;showStatus('✓ Connected · Cloud sync');
+ }catch(e){msg.textContent='Could not load data: '+e.message;showStatus('⚠ Cloud connection error');}
+ finally{busy=false}
+}
+window.moneyflowCloudSave=()=>{
+ if(!loaded||!activeUser)return;
+ clearTimeout(timer);
+ const v=version;
+ timer=setTimeout(()=>{
+  const snapshot=JSON.parse(JSON.stringify(data)),uid=activeUser;
+  showStatus('Saving…');
+  queue=queue.catch(()=>{}).then(async()=>{
+   if(v!==version||!loaded||uid!==activeUser)return;
+   const {error}=await client.from('app_state').upsert({user_id:uid,data:snapshot,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+   if(error)throw error;
+   if(v===version)showStatus('✓ Saved to cloud');
+  }).catch(e=>{if(v===version)showStatus('⚠ Save failed: '+e.message)});
+ },500);
+};
+document.getElementById('mfToggle').onclick=()=>{
+ signup=!signup;document.getElementById('mfAuthSubmit').textContent=signup?'Create account':'Sign in';
+ document.getElementById('mfToggle').textContent=signup?'Already have an account? Sign in':'New here? Create an account';
+ msg.textContent='';
+};
+document.getElementById('mfAuthForm').onsubmit=async e=>{
+ e.preventDefault();if(!client)return;
+ const email=document.getElementById('mfEmail').value.trim(),password=document.getElementById('mfPassword').value;
+ const button=document.getElementById('mfAuthSubmit');button.disabled=true;msg.textContent='Please wait…';
+ try{
+  const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(signup&&!result.data.session)msg.textContent='Check your email to confirm your account, then sign in.';
+  else if(result.data.user)await enter(result.data.user);
+ }catch(err){msg.textContent=err.message}finally{button.disabled=false}
+};
+document.getElementById('mfReset').onclick=async()=>{
+ if(!client)return;
+ const email=document.getElementById('mfEmail').value.trim();
+ if(!email){msg.textContent='Enter your email address first.';return}
+ const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ msg.textContent=error?error.message:'If this email has an account, check your inbox for reset instructions.';
+};
+async function init(){
+ if(!window.supabase?.createClient){msg.textContent='Could not load the authentication library. Check your internet connection.';return}
+ client=window.supabase.createClient(URL,KEY);
+ const {data:session,error}=await client.auth.getSession();
+ if(error){msg.textContent=error.message;return}
+ if(session.session?.user)await enter(session.session.user);
+ client.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'){version++;showAuth()}
+  else if(event==='SIGNED_IN'&&session?.user&&session.user.id!==activeUser)setTimeout(()=>enter(session.user),0);
+  else if(event==='PASSWORD_RECOVERY'){
+   const password=prompt('Enter your new password (at least 8 characters):');
+   if(password&&password.length>=8)client.auth.updateUser({password}).then(({error})=>alert(error?error.message:'Password updated.'));
+  }
+ });
+ const top=document.querySelector('.top-right');
+ const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);await queue.catch(()=>{});await client.auth.signOut()};top.appendChild(b);
+}
+init().catch(e=>msg.textContent=e.message);
+})();
+</script>
+</body></html>

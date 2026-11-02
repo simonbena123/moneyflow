@@ -395,6 +395,11 @@ render();
 .mfAuthCard .mfLink{background:none;color:#17885f;padding:7px}
 #mfAuthMsg{min-height:20px;font-size:12px;color:#b34d3c;margin-top:10px}
 #mfCloudStatus{position:fixed;right:15px;bottom:14px;z-index:9000;background:white;border:1px solid #e2e9e4;border-radius:9px;padding:8px 12px;box-shadow:0 4px 20px #0001;font-size:12px}
+#mfCloudStatus[hidden]{display:none!important}
+#mfCloudStatus.mf-cloud-saving{bottom:auto;top:14px;right:14px;z-index:1200;background:#f4faf6e8;color:#327455;border-color:#e1eee6;box-shadow:0 3px 14px #0000000d;font-size:11px;pointer-events:none}
+#mfCloudStatus.mf-cloud-error{background:#fff9f7;border-color:#f2cfc7;color:#963e2f;max-width:min(360px,calc(100vw - 28px));white-space:normal;overflow-wrap:anywhere}
+@media(max-width:560px){#mfCloudStatus.mf-cloud-saving{top:8px;right:10px;padding:5px 8px;font-size:10px;opacity:.86}#mfCloudStatus.mf-cloud-error{bottom:calc(106px + env(safe-area-inset-bottom,0px));right:12px;left:12px;max-width:none}}
+
 </style>
 <div id="mfAuthGate"><div class="mfAuthCard"><h1>◈ MoneyFlow</h1><p>Track your spending, budgets and goals in one place.</p><p style="font-size:12px;color:#718879;margin:0 0 15px">Free beta · No payment required · Your data is private to your account</p>
 <form id="mfAuthForm"><input id="mfEmail" type="email" autocomplete="email" placeholder="Email address" required>
@@ -411,7 +416,15 @@ render();
 const URL='https://aczalekjbylvqfnknhdb.supabase.co';
 const KEY='sb_publishable_afj9NUaUmpxcucgtaIgObQ_NA-eRw2z';
 const gate=document.getElementById('mfAuthGate'),msg=document.getElementById('mfAuthMsg'),status=document.getElementById('mfCloudStatus');
-const showStatus=s=>{status.hidden=false;status.textContent=s};
+const showStatus=s=>{
+ const message=String(s||'');
+ const error=/⚠|error|failed|conflict|offline/i.test(message);
+ const saving=/saving|syncing/i.test(message);
+ status.hidden=!error&&!saving;
+ status.classList.toggle('mf-cloud-error',error);
+ status.classList.toggle('mf-cloud-saving',saving&&!error);
+ status.textContent=saving&&!error?'↻ Syncing…':message;
+};
 let client,activeUser=null,loaded=false,busy=false,queue=Promise.resolve(),version=0,signup=false,timer=null,cloudRevision=0,dirty=false,saveBlocked=false;
 const empty=()=>({currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':500,Shopping:350,Transport:180,Entertainment:150,Subscriptions:90,Housing:1200},bills:[],goals:[],budgetMonth:new Date().toISOString().slice(0,7)});
 const valid=d=>d&&typeof d==='object'&&!Array.isArray(d)&&Array.isArray(d.accounts)&&Array.isArray(d.transactions)&&d.budgets&&typeof d.budgets==='object'&&!Array.isArray(d.budgets)&&Array.isArray(d.bills)&&Array.isArray(d.goals)&&['EUR','USD','GBP'].includes(d.currency);

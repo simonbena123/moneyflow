@@ -316,14 +316,22 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  .mf-more-menu button span{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e8f6ed;color:#08754b;font-size:19px}
  .mf-more-menu button b{margin-left:auto;color:#779486;font-size:20px;font-weight:400}
 }
+</style><style>
+@media(max-width:560px){
+ #mfBottomNav .mf-bottom-add{color:#075c3e;position:relative}
+ #mfBottomNav .mf-bottom-add-circle{display:grid;place-items:center;width:49px;height:49px;border-radius:17px;background:linear-gradient(145deg,#14ad72,#05724c);color:white;font-size:33px;font-weight:400;line-height:1;box-shadow:0 6px 14px #0a8b5a42;margin-top:-16px;border:3px solid #fff}
+ #mfBottomNav .mf-bottom-add>span:last-child{margin-top:-2px;font-size:10px;font-weight:700}
+ #mfBottomNav .mf-bottom-add:active .mf-bottom-add-circle{transform:scale(.95)}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>
 <button type="button" class="mf-bottom-item" data-page="transactions" onclick="navigate('transactions')"><span class="mf-bottom-icon">⇄</span><span>Activity</span></button>
-<button type="button" class="mf-bottom-item" data-page="budgets" onclick="navigate('budgets')"><span class="mf-bottom-icon">◫</span><span>Budgets</span></button>
+<button type="button" class="mf-bottom-item mf-bottom-add" onclick="mfCloseMoreMenu();openModal()" aria-label="Add transaction"><span class="mf-bottom-add-circle">+</span><span>Add</span></button>
 <button type="button" class="mf-bottom-item" data-page="reports" onclick="navigate('reports')"><span class="mf-bottom-icon">▥</span><span>Reports</span></button>
 <button type="button" class="mf-bottom-item" data-page="more" onclick="mfToggleMoreMenu()" aria-expanded="false" aria-controls="mfMoreMenu"><span class="mf-bottom-icon">•••</span><span>More</span></button>
 </nav><div class="mf-more-menu" id="mfMoreMenu" hidden aria-label="More sections">
+<button type="button" onclick="navigate('budgets')"><span>◫</span>Budgets <b>›</b></button>
 <button type="button" onclick="navigate('accounts')"><span>▤</span>Accounts <b>›</b></button>
 <button type="button" onclick="navigate('bills')"><span>◷</span>Bills <b>›</b></button>
 <button type="button" onclick="navigate('goals')"><span>◎</span>Goals <b>›</b></button>
@@ -353,7 +361,7 @@ function navigate(page){mfCloseMoreMenu();current=page;document.querySelectorAll
 function mfCloseMoreMenu(){const m=document.getElementById('mfMoreMenu'),b=document.getElementById('mfMoreBackdrop'),t=document.querySelector('#mfBottomNav [data-page="more"]');if(m)m.hidden=true;if(b)b.hidden=true;if(t)t.setAttribute('aria-expanded','false')}
 function mfToggleMoreMenu(){const m=document.getElementById('mfMoreMenu'),b=document.getElementById('mfMoreBackdrop'),t=document.querySelector('#mfBottomNav [data-page="more"]');if(!m)return;const open=m.hidden;m.hidden=!open;b.hidden=!open;t.setAttribute('aria-expanded',String(open))}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mfCloseMoreMenu()});
-function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('');document.querySelectorAll('#mfBottomNav .mf-bottom-item').forEach(b=>{const active=b.dataset.page===current||(b.dataset.page==='more'&&['accounts','bills','goals','settings'].includes(current));b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('');document.querySelectorAll('#mfBottomNav .mf-bottom-item').forEach(b=>{const active=b.dataset.page===current||(b.dataset.page==='more'&&['budgets','accounts','bills','goals','settings'].includes(current));b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function iconFor(t){let s=t.toLowerCase();return s.includes('spotify')?'🟢':s.includes('amazon')?'📦':s.includes('coffee')?'☕':s.includes('airbnb')?'🏠':s.includes('notion')?'◩':s.includes('salary')||s.includes('freelance')?'💼':s.includes('grocery')?'🛒':'💳'}
 function render(){let inc=data.transactions.filter(t=>t.type==='income'),exp=data.transactions.filter(t=>t.type==='expense'),sum=a=>a.reduce((s,t)=>s+Number(t.amount),0);document.getElementById('income').textContent=money(sum(inc));document.getElementById('spending').textContent=money(sum(exp));document.getElementById('incomeCount').textContent=inc.length+' Transactions';document.getElementById('spendingCount').textContent=exp.length+' Transactions';let balance=data.accounts.reduce((s,a)=>s+Number(a.balance),0);document.getElementById('totalBalance').textContent=money(balance);
 let palette=['#0d8458','#21a86e','#5fcea0','#a7e7cb','#e0f7eb'];let accs=data.accounts.filter(a=>a.balance>0);let cur=0;let stops=accs.map((a,i)=>{let start=cur;cur+=a.balance/(balance||1)*100;return `${palette[i%5]} ${start}% ${cur}%`});document.getElementById('donut').style.background=stops.length?'conic-gradient('+stops.join(',')+')':'#edf2ee';document.getElementById('legend').innerHTML=accs.map((a,i)=>`<div class="legend-row"><span class="square" style="background:${palette[i%5]}"></span><span>${esc(a.name.split(' ')[0])}</span><b>${Math.round(a.balance/(balance||1)*100)}%</b></div>`).join('');

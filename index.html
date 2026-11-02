@@ -365,6 +365,22 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
 @media(prefers-reduced-motion:reduce){
  .page,.modal-overlay,.modal,.mf-more-menu,.mf-more-backdrop,.mf-bottom-item,.mf-bottom-add-circle,.nav,.primary,.secondary,.pillbtn,.tab,.card,.progress>div,.bar{animation:none!important;transition:none!important}
 }
+</style><style>
+/* Alternate compact balance hero; desktop retains the detailed allocation chart. */
+@media(max-width:560px){
+ #dashboard .balance{position:relative;overflow:hidden;min-height:188px;padding:23px 22px;background:linear-gradient(125deg,#075338 0%,#087e4e 65%,#0b9c5d 100%);color:#fff}
+ #dashboard .balance:after{content:"";position:absolute;width:210px;height:210px;right:-92px;top:-98px;border-radius:48%;background:#ffffff12;transform:rotate(-25deg);pointer-events:none}
+ #dashboard .balance .card-head{margin-bottom:21px}
+ #dashboard .balance .card-head h2{font-size:17px;color:#fff}
+ #dashboard .balance .card-head .sub{color:#d5f3e2;font-size:11px}
+ #dashboard .balance .donut-area{display:block;margin:0}
+ #dashboard .balance .donut{display:block!important;width:auto!important;height:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;position:relative;overflow:visible}
+ #dashboard .balance .donut:before{display:none!important}
+ #dashboard .balance .donut-inner{text-align:left;max-width:none}
+ #dashboard .balance .donut-inner b{font:800 clamp(30px,9vw,39px)/1.12 Manrope,sans-serif;letter-spacing:-1.3px;color:#fff;overflow-wrap:anywhere}
+ #dashboard .balance .donut-inner small{display:block;order:-1;color:#d3f2e1;font-size:11px;margin-top:9px}
+ #dashboard .balance .legend{display:none!important}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>

@@ -306,14 +306,29 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  .mf-bottom-item:focus-visible{outline:2px solid #159b69;outline-offset:2px}
  .sidebar .menu{display:none}
 }
+</style><style>
+.mf-more-menu,.mf-more-backdrop{display:none}
+@media(max-width:560px){
+ .mf-more-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:1097;background:#06271a35}
+ .mf-more-menu:not([hidden]){display:grid;position:fixed;z-index:1099;left:12px;right:12px;bottom:calc(95px + env(safe-area-inset-bottom,0px));padding:10px;gap:3px;background:#fffffffa;border:1px solid #dcebe2;border-radius:22px;box-shadow:0 15px 42px #0b3b2a2d;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .mf-more-menu button{border:0;background:transparent;text-align:left;display:flex;align-items:center;gap:13px;padding:14px 13px;border-radius:13px;color:#163d2e;font:600 14px inherit;cursor:pointer}
+ .mf-more-menu button:active,.mf-more-menu button:focus-visible{background:#e5f5eb}
+ .mf-more-menu button span{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#e8f6ed;color:#08754b;font-size:19px}
+ .mf-more-menu button b{margin-left:auto;color:#779486;font-size:20px;font-weight:400}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>
 <button type="button" class="mf-bottom-item" data-page="transactions" onclick="navigate('transactions')"><span class="mf-bottom-icon">⇄</span><span>Activity</span></button>
 <button type="button" class="mf-bottom-item" data-page="budgets" onclick="navigate('budgets')"><span class="mf-bottom-icon">◫</span><span>Budgets</span></button>
 <button type="button" class="mf-bottom-item" data-page="reports" onclick="navigate('reports')"><span class="mf-bottom-icon">▥</span><span>Reports</span></button>
-<button type="button" class="mf-bottom-item" data-page="settings" onclick="navigate('settings')"><span class="mf-bottom-icon">•••</span><span>More</span></button>
-</nav><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
+<button type="button" class="mf-bottom-item" data-page="more" onclick="mfToggleMoreMenu()" aria-expanded="false" aria-controls="mfMoreMenu"><span class="mf-bottom-icon">•••</span><span>More</span></button>
+</nav><div class="mf-more-menu" id="mfMoreMenu" hidden aria-label="More sections">
+<button type="button" onclick="navigate('accounts')"><span>▤</span>Accounts <b>›</b></button>
+<button type="button" onclick="navigate('bills')"><span>◷</span>Bills <b>›</b></button>
+<button type="button" onclick="navigate('goals')"><span>◎</span>Goals <b>›</b></button>
+<button type="button" onclick="navigate('settings')"><span>⚙</span>Settings <b>›</b></button>
+</div><div class="mf-more-backdrop" id="mfMoreBackdrop" hidden onclick="mfCloseMoreMenu()"></div><div class="side-bottom"><button class="nav" onclick="exportCSV()">⇩ &nbsp; Export data</button></div></aside>
 <main class="main"><header class="top"><h1 id="pageTitle">Dashboard</h1><div class="top-right"><label class="search">⌕ <input id="search" placeholder="Search transactions..." oninput="render()"></label><button type="button" class="avatar" id="mfHeaderAvatar" onclick="navigate('settings')" title="Edit profile" style="border:0;cursor:pointer;overflow:hidden;padding:0">MF</button></div></header>
 <section id="dashboard" class="page active"><div class="grid"><div class="left"><div class="metrics"><div class="card metric"><div class="label">▣ &nbsp;Income</div><span class="dots">···</span><strong id="income">$0</strong><div class="sub" id="incomeCount">0 Transactions</div><span class="trend">↗ Live</span></div><div class="card metric"><div class="label">▣ &nbsp;Spending</div><span class="dots">···</span><strong id="spending">$0</strong><div class="sub" id="spendingCount">0 Transactions</div><span class="trend down">↘ Live</span></div></div>
 <div class="card assets"><div class="card-head"><div><h2>Your Assets</h2><span class="sub">Overview of your financial activity</span></div><button class="pillbtn" onclick="navigate('transactions')">View all ↗</button></div><div class="tabs" id="periodTabs"></div><div class="mf-chart-legend" aria-label="Chart legend"><span><i class="mf-legend-income"></i>Income</span><span><i class="mf-legend-spending"></i>Spending</span></div><div class="chart-wrap"><div class="bar-chart" id="bars"></div><div class="months" id="months"></div></div><div class="accounts-list" id="accountRows"></div></div></div>
@@ -334,8 +349,11 @@ let data={currency:'EUR',accounts:[],transactions:[],budgets:{'Food & Drinks':50
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:data.currency||'USD',maximumFractionDigits:2}).format(n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const persist=()=>{if(window.moneyflowCloudSave)window.moneyflowCloudSave()};
-function navigate(page){current=page;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===page));document.getElementById('pageTitle').textContent=page.charAt(0).toUpperCase()+page.slice(1);renderNav();render();window.scrollTo(0,0)}
-function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('');document.querySelectorAll('#mfBottomNav .mf-bottom-item').forEach(b=>{const active=b.dataset.page===current;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function navigate(page){mfCloseMoreMenu();current=page;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===page));document.getElementById('pageTitle').textContent=page.charAt(0).toUpperCase()+page.slice(1);renderNav();render();window.scrollTo(0,0)}
+function mfCloseMoreMenu(){const m=document.getElementById('mfMoreMenu'),b=document.getElementById('mfMoreBackdrop'),t=document.querySelector('#mfBottomNav [data-page="more"]');if(m)m.hidden=true;if(b)b.hidden=true;if(t)t.setAttribute('aria-expanded','false')}
+function mfToggleMoreMenu(){const m=document.getElementById('mfMoreMenu'),b=document.getElementById('mfMoreBackdrop'),t=document.querySelector('#mfBottomNav [data-page="more"]');if(!m)return;const open=m.hidden;m.hidden=!open;b.hidden=!open;t.setAttribute('aria-expanded',String(open))}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mfCloseMoreMenu()});
+function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('');document.querySelectorAll('#mfBottomNav .mf-bottom-item').forEach(b=>{const active=b.dataset.page===current||(b.dataset.page==='more'&&['accounts','bills','goals','settings'].includes(current));b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function iconFor(t){let s=t.toLowerCase();return s.includes('spotify')?'🟢':s.includes('amazon')?'📦':s.includes('coffee')?'☕':s.includes('airbnb')?'🏠':s.includes('notion')?'◩':s.includes('salary')||s.includes('freelance')?'💼':s.includes('grocery')?'🛒':'💳'}
 function render(){let inc=data.transactions.filter(t=>t.type==='income'),exp=data.transactions.filter(t=>t.type==='expense'),sum=a=>a.reduce((s,t)=>s+Number(t.amount),0);document.getElementById('income').textContent=money(sum(inc));document.getElementById('spending').textContent=money(sum(exp));document.getElementById('incomeCount').textContent=inc.length+' Transactions';document.getElementById('spendingCount').textContent=exp.length+' Transactions';let balance=data.accounts.reduce((s,a)=>s+Number(a.balance),0);document.getElementById('totalBalance').textContent=money(balance);
 let palette=['#0d8458','#21a86e','#5fcea0','#a7e7cb','#e0f7eb'];let accs=data.accounts.filter(a=>a.balance>0);let cur=0;let stops=accs.map((a,i)=>{let start=cur;cur+=a.balance/(balance||1)*100;return `${palette[i%5]} ${start}% ${cur}%`});document.getElementById('donut').style.background=stops.length?'conic-gradient('+stops.join(',')+')':'#edf2ee';document.getElementById('legend').innerHTML=accs.map((a,i)=>`<div class="legend-row"><span class="square" style="background:${palette[i%5]}"></span><span>${esc(a.name.split(' ')[0])}</span><b>${Math.round(a.balance/(balance||1)*100)}%</b></div>`).join('');

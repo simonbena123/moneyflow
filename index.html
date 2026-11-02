@@ -381,6 +381,42 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
  #dashboard .balance .donut-inner small{display:block;order:-1;color:#d3f2e1;font-size:11px;margin-top:9px}
  #dashboard .balance .legend{display:none!important}
 }
+</style><style>
+#transactions .panel{border-radius:21px}
+#transactions .mf-filterbar{padding:15px;background:#f5faf7;border:1px solid #e6f0e9;border-radius:16px;margin-bottom:14px}
+#transactions .table-wrap{border-radius:14px;overflow-x:auto}
+#transactions .mf-tx-row td{vertical-align:middle;padding-top:15px;padding-bottom:15px}
+#transactions .mf-tx-main{display:flex;align-items:center;gap:12px;min-width:0}
+#transactions .mf-tx-icon{width:39px;height:39px;display:grid;place-items:center;flex:none;border-radius:13px;background:#e9f4ed;color:#19865d;font-size:19px;font-weight:700}
+#transactions .mf-tx-icon.mf-tx-income{background:#dcf8e9;color:#09834e}
+#transactions .mf-tx-details{min-width:0;display:flex;flex-direction:column;gap:5px}
+#transactions .mf-tx-details b{font-size:12px;overflow-wrap:anywhere}
+#transactions .mf-tx-details small{font-size:10px;color:#84978a;line-height:1.35}
+#transactions .mf-tx-amount{font-size:13px;font-weight:800;color:#243c30;white-space:nowrap}
+#transactions .mf-tx-amount.mf-tx-positive{color:#0a9660}
+#transactions .mf-tx-actions{white-space:nowrap}
+#transactions .mf-tx-actions button{padding:7px 9px;border-radius:9px}
+@media(max-width:560px){
+ #transactions .panel{padding:17px 12px;border-radius:19px}
+ #transactions .card-head{align-items:center;gap:10px}
+ #transactions .card-head .primary{padding:10px;font-size:11px;white-space:nowrap}
+ #transactions .mf-filterbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:11px}
+ #transactions .mf-filterbar label{min-width:0}
+ #transactions .mf-filterbar input,#transactions .mf-filterbar select{width:100%;min-width:0}
+ #transactions .table-wrap{overflow:visible}
+ #transactions table,#transactions tbody{display:block;width:100%}
+ #transactions thead{display:none}
+ #transactions .mf-tx-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:9px;padding:13px 3px;border-bottom:1px solid #edf2ee}
+ #transactions .mf-tx-row td{border:0;padding:0}
+ #transactions .mf-tx-date,#transactions .mf-tx-category,#transactions .mf-tx-account{display:none}
+ #transactions .mf-tx-name{grid-column:1;grid-row:1}
+ #transactions .mf-tx-amount{grid-column:2;grid-row:1;text-align:right;font-size:13px}
+ #transactions .mf-tx-actions{grid-column:1/-1;grid-row:2;display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+ #transactions .mf-tx-actions button{font-size:10px;padding:5px 10px;background:#f7faf8}
+ #transactions .mf-tx-details b{font-size:13px}
+ #transactions .mf-tx-icon{width:43px;height:43px}
+ #transactions .empty{display:block;padding:25px;text-align:center}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>
@@ -779,7 +815,7 @@ function renderFilters22(){
  const from=get('filterFrom22'),to=get('filterTo22'),category=get('filterCategory22'),account=get('filterAccount22'),type=get('filterType22'),min=get('filterMin22'),max=get('filterMax22');
  const q=(document.getElementById('search')?.value||'').toLowerCase();
  const tx=data.transactions.filter(t=>(!from||t.date>=from)&&(!to||t.date<=to)&&(!category||t.category===category)&&(!account||String(t.account)===account)&&(!type||t.type===type)&&(!min||Number(t.amount)>=Number(min))&&(!max||Number(t.amount)<=Number(max))&&(!q||(t.name+' '+t.category).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
- tbody.innerHTML=tx.map(t=>'<tr><td>'+esc(t.date)+'</td><td><b>'+esc(t.name)+'</b></td><td><span class="category-tag">'+esc(t.category)+'</span></td><td>'+esc(data.accounts.find(a=>a.id===Number(t.account))?.name||'—')+'</td><td style="font-weight:800;color:'+(t.type==='income'?'#159362':'#29352d')+'">'+(t.type==='income'?'+':'−')+money(t.amount)+'</td><td><button class="secondary" style="padding:5px 9px" onclick="editTx('+Number(t.id)+')">Edit</button> <button class="secondary" style="padding:5px 9px" onclick="deleteTx('+Number(t.id)+')">×</button></td></tr>').join('')||'<tr><td colspan="6" class="empty">No matching transactions</td></tr>';
+ tbody.innerHTML=tx.map(t=>{const account=esc(data.accounts.find(a=>a.id===Number(t.account))?.name||'—');const income=t.type==='income';const symbol=income?'↗':({'Food & Drinks':'◈',Shopping:'▣',Transport:'➤',Entertainment:'♫',Subscriptions:'↻',Housing:'⌂',Travel:'✈',Salary:'↗',Health:'✚'}[t.category]||'◉');const date=new Date(t.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});return '<tr class="mf-tx-row"><td class="mf-tx-date">'+esc(t.date)+'</td><td class="mf-tx-name"><div class="mf-tx-main"><span class="mf-tx-icon '+(income?'mf-tx-income':'')+'">'+symbol+'</span><span class="mf-tx-details"><b>'+esc(t.name)+'</b><small>'+esc(t.category)+' · '+account+' · '+date+'</small></span></div></td><td class="mf-tx-category"><span class="category-tag">'+esc(t.category)+'</span></td><td class="mf-tx-account">'+account+'</td><td class="mf-tx-amount '+(income?'mf-tx-positive':'')+'">'+(income?'+':'−')+money(t.amount)+'</td><td class="mf-tx-actions"><button class="secondary" onclick="editTx('+Number(t.id)+')" aria-label="Edit transaction">Edit</button><button class="secondary" onclick="deleteTx('+Number(t.id)+')" aria-label="Delete transaction">×</button></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">No matching transactions</td></tr>';
  document.getElementById('filterCount22').textContent=tx.length+' of '+data.transactions.length+' transactions';
 }
 function renderTrend22(){

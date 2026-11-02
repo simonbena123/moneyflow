@@ -424,6 +424,20 @@ async function init(){
    }catch(error){message.textContent=error.message}
    finally{save.disabled=false}
   };
+  const test=document.createElement('button');test.textContent='Send test';test.style.marginLeft='12px';
+  test.onclick=async()=>{
+   test.disabled=true;
+   try{
+    const {data:{session}}=await client.auth.getSession();
+    if(!session)throw Error('Sign in first.');
+    const response=await fetch('/api/push-test',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Test failed');
+    message.textContent='Test push sent to '+result.delivered+' device(s).';
+   }catch(error){message.textContent=error.message}
+   finally{test.disabled=false}
+  };
+  dialog.append(test);
   const close=document.createElement('button');close.textContent='Close';close.style.marginLeft='12px';close.onclick=()=>dialog.close();
   dialog.append(save,close);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
  };

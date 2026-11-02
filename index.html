@@ -488,6 +488,15 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
 .mf-category-icon.mf-tone-income{background:#ddf8e9!important;color:#09834e!important}
 .mf-category-icon.mf-tone-health{background:#ffe9e7!important;color:#bd5852!important}
 .mf-category-icon.mf-tone-other{background:#eef1f0!important;color:#63766b!important}
+</style><style>
+/* Larger, legible category symbols on small phone screens */
+.tx-logo.mf-category-icon{width:52px!important;height:52px!important;min-width:52px;border-radius:16px!important;font-size:29px!important;line-height:1.15!important}
+#transactions .mf-tx-icon.mf-category-icon{width:52px!important;height:52px!important;min-width:52px;border-radius:16px!important;font-size:29px!important;line-height:1.15!important}
+.mf-category-icon{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif!important;font-variant-emoji:emoji}
+@media(max-width:560px){
+ #transactions .mf-tx-main{gap:12px}
+ #transactions .mf-tx-row{padding-top:15px;padding-bottom:15px}
+}
 </style></head><body>
 <div class="shell"><aside class="sidebar"><div class="brand"><div class="brand-icon"><img src="/favicon.svg" alt="" width="31" height="31" style="display:block;border-radius:9px;transform:rotate(7deg)"></div>MoneyFlow</div><nav class="menu" id="nav"></nav><nav class="mf-bottom-nav" id="mfBottomNav" aria-label="Mobile navigation">
 <button type="button" class="mf-bottom-item" data-page="dashboard" onclick="navigate('dashboard')"><span class="mf-bottom-icon">⌂</span><span>Home</span></button>
@@ -528,7 +537,7 @@ function mfToggleMoreMenu(){const m=document.getElementById('mfMoreMenu'),b=docu
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mfCloseMoreMenu()});
 function renderNav(){document.getElementById('nav').innerHTML=Object.entries(icons).map(([name,ico])=>`<button class="nav ${current===name.toLowerCase()?'active':''}" onclick="navigate('${name.toLowerCase()}')"><span style="font-size:16px;width:17px">${ico}</span>${name}</button>`).join('');document.querySelectorAll('#mfBottomNav .mf-bottom-item').forEach(b=>{const active=b.dataset.page===current||(b.dataset.page==='more'&&['budgets','accounts','bills','goals','settings'].includes(current));b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function mfCategoryIcon(category,type){
- const icons={'Food & Drinks':'🍽️','Shopping':'🛍️','Transport':'🚆','Entertainment':'🎮','Subscriptions':'🔁','Housing':'🏠','Travel':'✈️','Salary':'💼','Health':'💊','Other':'💳'};
+ const icons={'Food & Drinks':'🍽️','Shopping':'🛍️','Transport':'🚗','Entertainment':'🎮','Subscriptions':'🔁','Housing':'🏠','Travel':'✈️','Salary':'💼','Health':'💊','Other':'💳'};
  return type==='income'&&(!category||category==='Other')?'💰':(icons[category]||'💳');
 }
 function mfCategoryTone(category,type){

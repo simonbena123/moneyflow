@@ -143,7 +143,7 @@ body{background:#f2f6f3;color:var(--ink);-webkit-font-smoothing:antialiased}
 <section id="bills" class="page"><div class="card panel"><div class="card-head"><div><h2>Recurring bills</h2><span class="sub">Manage subscriptions and upcoming payments</span></div><button class="primary" onclick="openBillModal()">+ Add bill</button></div><div class="notice" style="margin-top:18px">Recurring bills are reminders. Generate due transactions manually to keep full control of your money.</div><div class="mf-billactions"><label>Generate due through <input id="billThrough22" type="date"></label><button class="primary" type="button" onclick="generateDueBills22()">Generate due transactions</button></div><div id="billsFull" style="margin-top:20px"></div></div></section>
 <section id="goals" class="page"><div class="card panel"><div class="card-head"><div><h2>Savings goals</h2><span class="sub">Make progress toward what matters</span></div><button class="primary" onclick="openGoalModal()">+ Add goal</button></div><div id="goalsFull" style="margin-top:20px"></div></div></section>
 <section id="reports" class="page"><div class="card panel"><h2 class="page-heading">Your money, at a glance</h2><p class="page-desc">Understand how your money changes month by month</p><div class="report-toolbar"><label for="reportMonth">Reporting month</label><input id="reportMonth" type="month" onchange="renderReports21()"></div><div id="reportInsights" class="insights-grid"></div><div class="mf-chartcard"><h3>Income vs spending · last 6 months</h3><div id="trendChart22" class="mf-chart-scroll" role="img" aria-label="Income and spending chart"></div></div><div class="metrics" style="margin-bottom:22px"><div class="card metric"><div class="label">Total income</div><strong id="reportIncome"></strong></div><div class="card metric"><div class="label">Total expenses</div><strong id="reportExpenses"></strong></div></div><h2 class="page-heading">Spending by category</h2><div id="reportCategories"></div></div></section>
-<section id="settings" class="page"><div class="card panel"><h2 class="page-heading">Settings</h2><p class="page-desc">Personalize your dashboard</p><div class="field" style="max-width:300px"><label>Currency</label><select id="currency" onchange="changeCurrency(this.value)"><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div><p class="muted" style="margin-top:20px">Currency selection changes the display symbol only; it does not convert historical amounts.</p><div class="actions" style="margin-top:20px"><button class="secondary" onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="backupJSON()">Backup all data</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input id="restoreFile" type="file" accept="application/json,.json" style="display:none" onchange="restoreJSON(this)"><button class="secondary" onclick="resetData()">Restore demo data</button></div></div></section>
+<section id="settings" class="page"><div class="card panel"><h2 class="page-heading">Settings</h2><p class="page-desc">Personalize your dashboard</p><div class="field" style="max-width:300px"><label>Currency</label><select id="currency" onchange="changeCurrency(this.value)"><option value="USD">USD — US Dollar</option><option value="EUR">EUR — Euro</option><option value="GBP">GBP — British Pound</option></select></div><p class="muted" style="margin-top:20px">Currency selection changes the display symbol only; it does not convert historical amounts.</p><div class="actions" style="margin-top:20px"><button class="secondary" onclick="exportCSV()">Export CSV</button><button class="secondary" onclick="backupJSON()">Backup all data</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button><input id="restoreFile" type="file" accept="application/json,.json" style="display:none" onchange="restoreJSON(this)"><button class="secondary" onclick="resetData()">Restore demo data</button></div><div style="margin-top:32px;padding-top:22px;border-top:1px solid #e7e9e8"><h3 style="color:#a63232;margin-bottom:8px">Delete your account</h3><p class="muted" style="margin-bottom:12px">Permanently delete your login, accounts, transactions, budgets, bills, goals and saved data. This cannot be undone. Download a backup first if needed.</p><button class="secondary" style="color:#a63232;border-color:#e9b6b6" onclick="window.moneyflowDeleteMyAccount?.()">Permanently delete my account</button><p id="mfDeleteStatus" role="status" style="margin-top:10px" aria-live="polite"></p></div></div></section>
 <footer class="footer"><span>© 2026 MoneyFlow by FLOWMETRIC</span><span>Made for clarity ✦</span></footer></main></div>
 <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()"><div class="modal"><h2 id="modalTitle">Add transaction</h2><div id="modalContent"></div><div class="modal-actions"><button class="secondary" onclick="closeModal()">Cancel</button><button class="primary" onclick="saveModal()">Save changes</button></div></div></div>
 <script>
@@ -295,6 +295,31 @@ document.getElementById('mfAuthForm').onsubmit=async e=>{
   if(signup&&!result.data.session)msg.textContent='Check your email to confirm your account, then sign in.';
   else if(result.data.user)await enter(result.data.user);
  }catch(err){msg.textContent=err.message}finally{button.disabled=false}
+};
+window.moneyflowDeleteMyAccount=async()=>{
+ if(!client||!activeUser||!loaded){alert('Please sign in first.');return}
+ const {data:{user},error:identityError}=await client.auth.getUser();
+ if(identityError||!user||user.id!==activeUser){alert('Your session has expired. Please sign in again.');return}
+ if(!confirm('Permanently delete your MoneyFlow profile and ALL financial data? This cannot be undone.'))return;
+ const typed=prompt('To confirm permanent deletion, type DELETE exactly:');
+ if(typed!=='DELETE'){if(typed!==null)alert('Deletion cancelled: confirmation did not match.');return}
+ const statusEl=document.getElementById('mfDeleteStatus');
+ statusEl.textContent='Deleting account… Please do not close this page.';
+ const btn=document.querySelector('button[onclick="window.moneyflowDeleteMyAccount?.()"]');
+ if(btn)btn.disabled=true;
+ try{
+  clearTimeout(timer);
+  // Invalidate pending cloud saves before deleting the identity and cascading rows.
+  version++;loaded=false;activeUser=null;
+  await queue.catch(()=>{});
+  const {data:result,error}=await client.functions.invoke('delete-my-account',{method:'POST'});
+  if(error||result?.message!=='Account permanently deleted')throw Error(error?.message||result?.message||'Deletion could not be confirmed');
+  await client.auth.signOut({scope:'local'}).catch(()=>{});
+  showAuth();statusEl.textContent='';
+  alert('Your MoneyFlow account and its associated data have been permanently deleted.');
+ }catch(e){
+  statusEl.textContent='Deletion could not be confirmed: '+e.message+'. Please refresh and sign in to check your account before trying again.';
+ }finally{if(btn)btn.disabled=false}
 };
 document.getElementById('mfReset').onclick=async()=>{
  if(!client)return;

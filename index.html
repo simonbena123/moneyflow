@@ -272,6 +272,7 @@ window.moneyflowCloudSave=()=>{
 document.getElementById('mfToggle').onclick=()=>{
  signup=!signup;document.getElementById('mfAuthSubmit').textContent=signup?'Create account':'Sign in';
  document.getElementById('mfToggle').textContent=signup?'Already have an account? Sign in':'New here? Create an account';
+ const pw=document.getElementById('mfPassword');pw.minLength=signup?10:6;pw.autocomplete=signup?'new-password':'current-password';pw.title=signup?'Use at least 10 characters; a unique passphrase is recommended.':'';
  msg.textContent='';
 };
 // Beta onboarding: help new users begin without importing sample finances.
@@ -285,6 +286,7 @@ render=function(){mfOriginalRenderBeta();mfRenderBetaHint()};
 document.getElementById('mfAuthForm').onsubmit=async e=>{
  e.preventDefault();if(!client)return;
  const email=document.getElementById('mfEmail').value.trim(),password=document.getElementById('mfPassword').value;
+ if(signup&&password.length<10){msg.textContent='For your security, use a password of at least 10 characters. A unique passphrase is best.';return}
  const button=document.getElementById('mfAuthSubmit');button.disabled=true;msg.textContent='Please wait…';
  try{
   const result=signup?await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword({email,password});
@@ -310,8 +312,8 @@ async function init(){
   if(event==='SIGNED_OUT'){version++;showAuth()}
   else if(event==='SIGNED_IN'&&session?.user&&session.user.id!==activeUser)setTimeout(()=>enter(session.user),0);
   else if(event==='PASSWORD_RECOVERY'){
-   const password=prompt('Enter your new password (at least 8 characters):');
-   if(password&&password.length>=8)client.auth.updateUser({password}).then(({error})=>alert(error?error.message:'Password updated.'));
+   const password=prompt('Enter your new password (at least 10 characters):');
+   if(password&&password.length>=10)client.auth.updateUser({password}).then(({error})=>alert(error?error.message:'Password updated.'));
   }
  });
  const top=document.querySelector('.top-right');

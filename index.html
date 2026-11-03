@@ -1054,4 +1054,35 @@ function mfRenderMonthlyOverview(){
 const mfDesktopPreviousRender=render;
 render=function(){mfDesktopPreviousRender();mfRenderMonthlyOverview()};
 mfRenderMonthlyOverview();
-</script></body></html>
+</script><style>
+/* Dark theme: mobile navigation, transaction filters, modal footer, More and greeting */
+@media(max-width:560px){
+ html[data-mf-theme="dark"] .mf-bottom-nav{background:#14251ff5;border:1px solid #385744;box-shadow:0 12px 36px #0009}
+ html[data-mf-theme="dark"] .mf-bottom-item{color:#c0d9c9}
+ html[data-mf-theme="dark"] .mf-bottom-item .mf-bottom-icon{color:inherit}
+ html[data-mf-theme="dark"] .mf-bottom-item.active{background:linear-gradient(155deg,#24563c,#1c4934);color:#c1ffd9}
+ html[data-mf-theme="dark"] #mfBottomNav .mf-bottom-add{color:#d6fce6}
+ html[data-mf-theme="dark"] #mfBottomNav .mf-bottom-add-circle{background:linear-gradient(145deg,#23c78a,#08764e);border-color:#18372a;color:white}
+ html[data-mf-theme="dark"] .mf-more-backdrop:not([hidden]){background:#020c08a8}
+ html[data-mf-theme="dark"] .mf-more-menu:not([hidden]){background:#14251ffb;border-color:#365541;box-shadow:0 18px 50px #000a}
+ html[data-mf-theme="dark"] .mf-more-menu button{color:#edf9f0}
+ html[data-mf-theme="dark"] .mf-more-menu button span{background:#234a35;color:#8be4b3}
+ html[data-mf-theme="dark"] .mf-more-menu button span svg{stroke:currentColor}
+ html[data-mf-theme="dark"] .mf-more-menu button b{color:#a4c7b2}
+ html[data-mf-theme="dark"] .mf-more-menu button:active,html[data-mf-theme="dark"] .mf-more-menu button:focus-visible{background:#27543b}
+ html[data-mf-theme="dark"] .modal .modal-actions{background:#14221e;border-top-color:#385345}
+}
+html[data-mf-theme="dark"] .mf-filterbar{background:#182d24;border:1px solid #345342;color:#e7f5eb}
+html[data-mf-theme="dark"] .mf-filterbar label{color:#c0e7ce}
+html[data-mf-theme="dark"] .mf-filterbar input,html[data-mf-theme="dark"] .mf-filterbar select{background:#0d1b15!important;border:1px solid #466551!important;color:#f0fcf3!important;color-scheme:dark}
+html[data-mf-theme="dark"] .mf-filterbar button{background:#224631;color:#e8f9ed;border:1px solid #41664e}
+html[data-mf-theme="dark"] .mf-filterbar button.primary{background:#138658;color:#fff;border-color:#138658}
+html[data-mf-theme="dark"] #filterCount22{color:#b4d4c0}
+html[data-mf-theme="dark"] .modal-overlay{background:#0009}
+html[data-mf-theme="dark"] .modal{background:#14221e;color:#edf9f1;border:1px solid #385345}
+html[data-mf-theme="dark"] .modal h2,html[data-mf-theme="dark"] .modal label{color:#edf9f1}
+html[data-mf-theme="dark"] .modal .secondary{background:#20392b;color:#e5f4e9;border:1px solid #41614c}
+html[data-mf-theme="dark"] .modal .primary{background:#159566;color:white;border-color:#159566}
+html[data-mf-theme="dark"] .mf-personal-greeting span,html[data-mf-theme="dark"] #mfGreetingText{color:#ecfff2!important;text-shadow:0 1px 10px #0004}
+html[data-mf-theme="dark"] .mf-personal-greeting small,html[data-mf-theme="dark"] #mfGreetingSubtitle{color:#b4d7c0!important}
+</style></body></html>

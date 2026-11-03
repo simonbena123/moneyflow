@@ -700,7 +700,7 @@ const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=1
  d.transactions.every(t=>Number.isSafeInteger(t.id)&&Number.isSafeInteger(Number(t.account))&&typeof t.name==='string'&&t.name.length<=500&&typeof t.category==='string'&&t.category.length<=100&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&['income','expense'].includes(t.type)&&Number.isFinite(Number(t.amount)))&&
  d.bills.every(b=>Number.isSafeInteger(b.id)&&typeof b.name==='string'&&Number.isFinite(Number(b.amount))&&Number.isInteger(Number(b.day))&&Number(b.day)>=1&&Number(b.day)<=28)&&
  d.goals.every(g=>Number.isSafeInteger(g.id)&&typeof g.name==='string'&&Number.isFinite(Number(g.target))&&Number.isFinite(Number(g.saved)));
-function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);cloudRevision=0;dirty=false;saveBlocked=false;data=empty();render()}
+function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);clearTimeout(mfRetryTimer);mfRetryTimer=null;cloudRevision=0;dirty=false;saveBlocked=false;data=empty();render()}
 async function enter(user){
  if(!user)return showAuth();
  if(busy&&activeUser===user.id)return;
@@ -715,10 +715,11 @@ async function enter(user){
   let draft=null;
   try{draft=await mfPending('get',user.id)}catch(e){showStatus('⚠ Local recovery unavailable: '+e.message)}
   if(v!==version)return;
+  if(draft&&!restoreSafe(draft.data)){saveBlocked=true;showStatus('⚠ Local recovery data invalid — do not overwrite it');alert('A local recovery file exists but failed validation. It was preserved; do not edit until it is recovered.');}
   if(draft&&restoreSafe(draft.data)){
    if(Number(draft.baseRevision)===cloudRevision){
     if(confirm('MoneyFlow recovered unsynced changes from this device. Restore them and sync now?')){
-     data=draft.data;dirty=true;
+     data=draft.data;dirty=true;mfDraftGeneration=Math.max(mfDraftGeneration,Number(draft.generation)||0);
     }else{
      showStatus('⚠ Unsynced local changes are stored on this device. Export a backup before proceeding.');
      saveBlocked=true;
@@ -781,6 +782,7 @@ window.moneyflowCloudSave=()=>{
  if(saveBlocked){showStatus('⚠ Sync conflict — export a backup');return;}
  clearTimeout(timer);clearTimeout(mfRetryTimer);mfRetryTimer=null;
  const v=version,uid=activeUser,snapshot=JSON.parse(JSON.stringify(data)),baseRevision=cloudRevision;
+ const generation=mfDraftGeneration+1;
  const draftWrite=mfStoreDraft(uid,snapshot,baseRevision);
  timer=setTimeout(()=>{
   showStatus('Saving…');
@@ -796,7 +798,7 @@ window.moneyflowCloudSave=()=>{
    const latest=JSON.stringify(data)!==JSON.stringify(snapshot);
    dirty=latest;
    if(!latest){
-    await mfClearDraft(uid,mfDraftGeneration);
+    await mfClearDraft(uid,generation);
     showStatus('✓ Saved to cloud');
    }else{
     showStatus('Saving newer changes…');
@@ -810,8 +812,22 @@ window.moneyflowCloudSave=()=>{
     showStatus('⚠ Conflict — export backup, then refresh');
     alert('Another device saved newer changes. Export your current data using Settings > Backup all data before refreshing. Your changes were NOT overwritten.');
    }else{
-    showStatus('⚠ Save failed — retrying: '+e.message);
-    mfScheduleRetry();
+    showStatus('⚠ Save failed — checking cloud revision: '+e.message);
+    // A timed-out RPC may have committed successfully. Read server revision before retrying.
+    client.from('app_state').select('revision,data').eq('user_id',uid).maybeSingle().then(({data:remote,error:readError})=>{
+     if(v!==version||!loaded||uid!==activeUser)return;
+     if(readError){mfScheduleRetry();return}
+     if(remote&&Number(remote.revision)!==cloudRevision){
+      if(JSON.stringify(remote.data)===JSON.stringify(snapshot)){
+       cloudRevision=Number(remote.revision);mfRetryDelay=1000;
+       if(JSON.stringify(data)===JSON.stringify(snapshot)){
+        dirty=false;mfClearDraft(uid,generation).catch(()=>{});showStatus('✓ Saved to cloud');
+       }else window.moneyflowCloudSave();
+      }else{
+       saveBlocked=true;showStatus('⚠ Cloud revision changed — export backup before refresh');
+      }
+     }else mfScheduleRetry();
+    }).catch(()=>mfScheduleRetry());
    }
   });
  },500);

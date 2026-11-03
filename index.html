@@ -700,7 +700,7 @@ const restoreSafe=d=>valid(d)&&d.accounts.length<=1000&&d.transactions.length<=1
  d.transactions.every(t=>Number.isSafeInteger(t.id)&&Number.isSafeInteger(Number(t.account))&&typeof t.name==='string'&&t.name.length<=500&&typeof t.category==='string'&&t.category.length<=100&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&['income','expense'].includes(t.type)&&Number.isFinite(Number(t.amount)))&&
  d.bills.every(b=>Number.isSafeInteger(b.id)&&typeof b.name==='string'&&Number.isFinite(Number(b.amount))&&Number.isInteger(Number(b.day))&&Number(b.day)>=1&&Number(b.day)<=28)&&
  d.goals.every(g=>Number.isSafeInteger(g.id)&&typeof g.name==='string'&&Number.isFinite(Number(g.target))&&Number.isFinite(Number(g.saved)));
-function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);cloudRevision=0;dirty=false;saveBlocked=false;data=empty();render()}
+function showAuth(){gate.hidden=false;status.hidden=true;loaded=false;activeUser=null;clearTimeout(timer);clearTimeout(mfRetryTimer);mfRetryTimer=null;cloudRevision=0;dirty=false;saveBlocked=false;data=empty();render()}
 async function enter(user){
  if(!user)return showAuth();
  if(busy&&activeUser===user.id)return;
@@ -711,27 +711,125 @@ async function enter(user){
   if(v!==version)return;
   if(row?.data&&!valid(row.data))throw Error('Your saved data has an unexpected format. Nothing was overwritten.');
   data=row?.data||empty();cloudRevision=Number(row?.revision||0);dirty=false;saveBlocked=false;
-  render();loaded=true;gate.hidden=true;showStatus('✓ Connected · Cloud sync');
+  // Never silently replace cloud data with a recovered draft from an older revision.
+  let draft=null;
+  try{draft=await mfPending('get',user.id)}catch(e){showStatus('⚠ Local recovery unavailable: '+e.message)}
+  if(v!==version)return;
+  if(draft&&!restoreSafe(draft.data)){saveBlocked=true;showStatus('⚠ Local recovery data invalid — do not overwrite it');alert('A local recovery file exists but failed validation. It was preserved; do not edit until it is recovered.');}
+  if(draft&&restoreSafe(draft.data)){
+   if(Number(draft.baseRevision)===cloudRevision){
+    if(confirm('MoneyFlow recovered unsynced changes from this device. Restore them and sync now?')){
+     data=draft.data;dirty=true;mfDraftGeneration=Math.max(mfDraftGeneration,Number(draft.generation)||0);
+    }else{
+     showStatus('⚠ Unsynced local changes are stored on this device. Export a backup before proceeding.');
+     saveBlocked=true;
+    }
+   }else{
+    // Preserve the local copy; require manual reconciliation instead of overwriting newer cloud data.
+    saveBlocked=true;
+    showStatus('⚠ Recovered local changes conflict with newer cloud data. Export a backup and reconcile.');
+    alert('This device contains unsynced changes, but the cloud has a different revision. The local draft was preserved. Do not edit until you export/reconcile the draft.');
+   }
+  }
+  render();loaded=true;gate.hidden=true;
+  if(dirty)window.moneyflowCloudSave();
+  else if(!draft)showStatus('✓ Connected · Cloud sync');
  }catch(e){msg.textContent='Could not load data: '+e.message;showStatus('⚠ Cloud connection error');}
  finally{busy=false}
 }
+// Persist pending edits locally so a browser restart does not silently discard them.
+const mfPendingDb=()=>new Promise((resolve,reject)=>{
+ const request=indexedDB.open('moneyflow-pending-v1',1);
+ request.onupgradeneeded=()=>request.result.createObjectStore('drafts');
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error);
+});
+async function mfPending(action,uid,payload){
+ const db=await mfPendingDb();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('drafts',action==='get'?'readonly':'readwrite');
+  const store=tx.objectStore('drafts');
+  const request=action==='get'?store.get(uid):action==='delete'?store.delete(uid):store.put(payload,uid);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+  tx.onabort=()=>reject(tx.error);
+ });}finally{db.close()}
+}
+let mfLocalWrite=Promise.resolve(),mfRetryDelay=1000,mfRetryTimer=null,mfDraftGeneration=0;
+function mfStoreDraft(uid,snapshot,baseRevision){
+ const generation=++mfDraftGeneration;
+ mfLocalWrite=mfLocalWrite.catch(()=>{}).then(()=>mfPending('put',uid,{data:snapshot,baseRevision,generation,savedAt:Date.now()}));
+ mfLocalWrite.catch(e=>showStatus('⚠ Local backup failed: '+e.message));
+ return mfLocalWrite;
+}
+async function mfClearDraft(uid,upToGeneration){
+ await mfLocalWrite.catch(()=>{});
+ const draft=await mfPending('get',uid);
+ if(draft&&draft.generation<=upToGeneration)await mfPending('delete',uid);
+}
+function mfScheduleRetry(){
+ if(mfRetryTimer||saveBlocked||!loaded||!activeUser)return;
+ const v=version;
+ mfRetryTimer=setTimeout(()=>{mfRetryTimer=null;if(v===version&&dirty&&loaded&&!saveBlocked)window.moneyflowCloudSave?.()},mfRetryDelay);
+ mfRetryDelay=Math.min(mfRetryDelay*2,30000);
+}
+window.addEventListener('online',()=>{if(dirty&&loaded&&!saveBlocked){clearTimeout(mfRetryTimer);mfRetryTimer=null;window.moneyflowCloudSave?.()}});
 window.moneyflowValidateBackup=restoreSafe;
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 window.moneyflowCloudSave=()=>{
  if(!loaded||!activeUser)return;
- dirty=true;if(saveBlocked){showStatus('⚠ Sync conflict — export a backup');return;}
- clearTimeout(timer);
- const v=version;
+ dirty=true;
+ if(saveBlocked){showStatus('⚠ Sync conflict — export a backup');return;}
+ clearTimeout(timer);clearTimeout(mfRetryTimer);mfRetryTimer=null;
+ const v=version,uid=activeUser,snapshot=JSON.parse(JSON.stringify(data)),baseRevision=cloudRevision;
+ const generation=mfDraftGeneration+1;
+ const draftWrite=mfStoreDraft(uid,snapshot,baseRevision);
  timer=setTimeout(()=>{
-  const uid=activeUser;
   showStatus('Saving…');
   queue=queue.catch(()=>{}).then(async()=>{
    if(v!==version||!loaded||uid!==activeUser||saveBlocked)return;
-   const snapshot=JSON.parse(JSON.stringify(data));
-   const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);
+   // Do not send a write before its local recovery copy is durable.
+   await draftWrite;
+   if(v!==version||!loaded||uid!==activeUser||saveBlocked)return;
+   const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});
    if(error)throw error;
-   if(v===version){dirty=JSON.stringify(data)!==JSON.stringify(snapshot);showStatus(dirty?'Saving newer changes…':'✓ Saved to cloud');}
-  }).catch(e=>{if(v===version){if(/SYNC_CONFLICT/.test(e.message||'')){saveBlocked=true;showStatus('⚠ Conflict — export backup, then refresh');alert('Another device saved newer changes. Export your current data using Settings > Backup all data before refreshing. Your changes were NOT overwritten.');}else showStatus('⚠ Save failed — keep this tab open: '+e.message)}});
+   cloudRevision=Number(revision);mfRetryDelay=1000;
+   // A newer edit may have been queued while this request was in flight.
+   const latest=JSON.stringify(data)!==JSON.stringify(snapshot);
+   dirty=latest;
+   if(!latest){
+    await mfClearDraft(uid,generation);
+    showStatus('✓ Saved to cloud');
+   }else{
+    showStatus('Saving newer changes…');
+    window.moneyflowCloudSave();
+   }
+  }).catch(e=>{
+   if(v!==version)return;
+   dirty=true;
+   if(/SYNC_CONFLICT/.test(e.message||'')){
+    saveBlocked=true;
+    showStatus('⚠ Conflict — export backup, then refresh');
+    alert('Another device saved newer changes. Export your current data using Settings > Backup all data before refreshing. Your changes were NOT overwritten.');
+   }else{
+    showStatus('⚠ Save failed — checking cloud revision: '+e.message);
+    // A timed-out RPC may have committed successfully. Read server revision before retrying.
+    client.from('app_state').select('revision,data').eq('user_id',uid).maybeSingle().then(({data:remote,error:readError})=>{
+     if(v!==version||!loaded||uid!==activeUser)return;
+     if(readError){mfScheduleRetry();return}
+     if(remote&&Number(remote.revision)!==cloudRevision){
+      if(JSON.stringify(remote.data)===JSON.stringify(snapshot)){
+       cloudRevision=Number(remote.revision);mfRetryDelay=1000;
+       if(JSON.stringify(data)===JSON.stringify(snapshot)){
+        dirty=false;mfClearDraft(uid,generation).catch(()=>{});showStatus('✓ Saved to cloud');
+       }else window.moneyflowCloudSave();
+      }else{
+       saveBlocked=true;showStatus('⚠ Cloud revision changed — export backup before refresh');
+      }
+     }else mfScheduleRetry();
+    }).catch(()=>mfScheduleRetry());
+   }
+  });
  },500);
 };
 document.getElementById('mfToggle').onclick=()=>{
@@ -914,7 +1012,7 @@ async function init(){
  };
  placeSecurityControls();
  window.addEventListener('resize',placeSecurityControls);
- const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);if(loaded&&activeUser){if(saveBlocked){alert('Sync conflict: export a backup before signing out.');return}const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}dirty=false;await client.auth.signOut()};top.appendChild(b);
+ const b=document.createElement('button');b.className='pillbtn';b.textContent='Sign out';b.onclick=async()=>{if(!confirm('Sign out of MoneyFlow?'))return;clearTimeout(timer);clearTimeout(mfRetryTimer);mfRetryTimer=null;if(loaded&&activeUser){if(saveBlocked){alert('Sync conflict: export a backup before signing out.');return}const snapshot=JSON.parse(JSON.stringify(data));const uid=activeUser;await queue.catch(()=>{});const {data:revision,error}=await client.rpc('save_moneyflow_state',{p_data:snapshot,p_expected_revision:cloudRevision});if(!error)cloudRevision=Number(revision);if(error){showStatus('⚠ Save failed: '+error.message);alert('Could not save your latest changes. Please try again before signing out.');return}}dirty=false;await client.auth.signOut()};top.appendChild(b);
 }
 init().catch(e=>msg.textContent=e.message);
 })();
